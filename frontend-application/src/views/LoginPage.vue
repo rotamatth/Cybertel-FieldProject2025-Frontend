@@ -14,6 +14,18 @@ export default defineComponent({
     IonInputPasswordToggle,
     IonButton,
     IonImg
+  },
+  data() {
+    return {
+      username: '',
+      password: ''
+    }
+  },
+  methods: {
+    handleLogin(){
+      const auth = useAuthStore()
+      auth.login(this.username, this.password)
+    }
   }
 })
 </script>
@@ -28,15 +40,12 @@ export default defineComponent({
         >
         </IonImg>
         <form class="ion-align-self-center">
-          <IonInput label="Username" label-placement="stacked" placeholder="your-username" fill="outline"></IonInput>
-          <IonInput type="password"  label="Password" label-placement="stacked" placeholder="your-password" fill="outline">
+          <IonInput v-model="username" label="Username" label-placement="stacked" placeholder="your-username" fill="outline"></IonInput>
+          <IonInput v-model="password" type="password"  label="Password" label-placement="stacked" placeholder="your-password" fill="outline">
               <IonInputPasswordToggle slot="end"></IonInputPasswordToggle>
           </IonInput>
-          <IonButton form="true" shape="round">Login</IonButton>
+          <IonButton form="true" shape="round" @click="handleLogin">Login</IonButton>
         </form>
-        <!-- <p>
-          Non hai ancora un account? <a href="#">Richiedi una consulenza ora!</a>
-        </p> -->
       </div>
     </IonContent>
   </IonPage>
@@ -46,7 +55,7 @@ export default defineComponent({
 .logo {
   width: 80%;
   max-width: 400px;
-  content: url("https://www.cybertelgroup.com/assets/images/cybertelgrouplogo-350x122.png"); /* default (light mode) */
+  content: url("https://www.cybertelgroup.com/assets/images/cybertelgrouplogo-350x122.png");
 }
 
 @media (prefers-color-scheme: dark) {

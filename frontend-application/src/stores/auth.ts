@@ -6,9 +6,9 @@ export const useAuthStore = defineStore('auth', {
     token: null as null | string
   }),
   actions: {
-    login(username: string, token: string) {
+    login(username: string, password: string) {
       this.user = { username }
-      this.token = token
+      this.token = password
     },
     logout() {
       this.user = null
