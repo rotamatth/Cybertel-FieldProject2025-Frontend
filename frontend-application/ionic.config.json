@@ -1,0 +1,7 @@
+{
+  "name": "frontend-application",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
