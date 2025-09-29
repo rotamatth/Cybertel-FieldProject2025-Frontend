@@ -1,6 +1,6 @@
 <script lang="ts">
 import {defineComponent, PropType} from 'vue'
-import { IonButton, IonIcon, IonPopover, IonContent, IonList, IonListHeader, IonLabel, IonItem } from '@ionic/vue';
+import { IonButton, IonIcon, IonPopover, IonContent, IonList, IonListHeader, IonLabel, IonItem, IonBadge } from '@ionic/vue';
 import { notificationsOutline, warningOutline } from 'ionicons/icons';
 import Notification from './Notification.vue';
 
@@ -33,7 +33,8 @@ export default defineComponent({
         IonListHeader,
         IonLabel,
         IonItem,
-        Notification
+        Notification,
+        IonBadge
     },
     data() {
         return {
@@ -47,13 +48,26 @@ export default defineComponent({
             required: true,
             default: () => []
         }
+    },
+    computed: {
+        badgeColor() {
+            let severities = ['success', 'warning', 'danger'];
+            let mappedNotifications = this.notifications.map(
+                a => severities.indexOf(a.severity)
+            )
+            mappedNotifications.sort((a, b) => b - a)
+            return severities[mappedNotifications[0]]
+        }
     }
 })
 </script>
 
 <template>
 <IonButton id="notifications-trigger" aria-label="Notifications">
-    <IonIcon slot="icon-only" :icon="notificationsOutline"></IonIcon>
+    <div class="icon-with-badge">
+        <IonIcon slot="icon-only" :icon="notificationsOutline"></IonIcon>
+        <IonBadge :color=badgeColor>{{ notifications.length }}</IonBadge>
+    </div>
 </IonButton>
 <IonPopover trigger="notifications-trigger" trigger-action="click">
     <IonList v-if="notifications.length !== 0" :inset="true">
@@ -75,4 +89,19 @@ export default defineComponent({
 ion-popover {
     --width:90%;
 }
+
+.icon-with-badge {
+  position: relative;
+  display: inline-block;
+}
+
+.icon-with-badge ion-badge {
+  position: absolute;
+  top: -4px;    /* adjust as needed */
+  right: -4px;  /* adjust as needed */
+  font-size: 0.6rem;
+  border-radius: 50%;
+  padding: 2px 5px;
+}
+
 </style>

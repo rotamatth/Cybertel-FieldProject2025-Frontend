@@ -12,7 +12,9 @@ export default defineComponent({
         IonHeader,
         IonToolbar,
         IonButtons,
-        NotificationList
+        NotificationList,
+        IonFabButton,
+        IonFab
     },
     data() {
         return {
@@ -28,9 +30,11 @@ export default defineComponent({
 <IonHeader>
     <IonToolbar>
         <IonButtons slot="start">
-            <IonButton fill="solid" shape="round" color="primary" aria-label="Add">
-                <IonIcon slot="icon-only" :icon="add"></IonIcon>
-            </IonButton>
+            <IonFab>
+                <IonFabButton size="small">
+                    <IonIcon :icon="add"></IonIcon>
+                </IonFabButton>
+            </IonFab>
         </IonButtons>
         <IonButtons slot="end">
             <NotificationList :notifications="[
