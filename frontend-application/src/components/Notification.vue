@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent} from 'vue'
+import {computed, defineComponent} from 'vue'
 import { IonIcon, IonLabel, IonItem, IonNote, IonText } from '@ionic/vue';
 import { warningOutline, checkmarkOutline, alertCircleOutline, chevronForwardOutline } from 'ionicons/icons';
 
@@ -19,6 +19,15 @@ export default defineComponent({
             alertOutline: alertCircleOutline,
             chevronForward: chevronForwardOutline
         }
+    },
+    setup(props) {
+        const truncatedContent = computed(() => {
+            return props.content.length > 200
+                ? props.content.slice(0, 200) + '…'
+                : props.content
+        })
+
+        return { truncatedContent }
     },
     props: {
         title: {
@@ -44,6 +53,11 @@ export default defineComponent({
                 return ['success', 'warning', 'danger'].includes(value)
             }
         },
+        // time: {
+        //     type: Date,
+        //     required: true,
+        //     default: () => Date(),
+        // }
     }
 })
 </script>
@@ -64,7 +78,7 @@ export default defineComponent({
     <IonLabel>
         <strong>{{ title }}</strong>
         <IonText>{{ sensorName }}</IonText><br />
-        <IonNote>{{ content }}</IonNote>
+        <IonNote>{{ truncatedContent }}</IonNote>
     </IonLabel>
     <div class="metadata-end-wrapper" slot="end">
         <IonNote color="medium">03:44</IonNote>
