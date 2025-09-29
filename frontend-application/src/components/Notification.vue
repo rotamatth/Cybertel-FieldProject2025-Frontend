@@ -1,18 +1,23 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
-import { IonIcon, IonLabel, IonItem } from '@ionic/vue';
-import { warningOutline } from 'ionicons/icons';
+import { IonIcon, IonLabel, IonItem, IonNote, IonText } from '@ionic/vue';
+import { warningOutline, checkmarkOutline, alertCircleOutline, chevronForwardOutline } from 'ionicons/icons';
 
 export default defineComponent({
     name: 'Notification',
     components: {
         IonIcon,
         IonLabel,
-        IonItem
+        IonItem,
+        IonNote,
+        IonText
     },
     data() {
         return {
-            warningOutline: warningOutline
+            warningOutline: warningOutline,
+            checkmarkOutline: checkmarkOutline,
+            alertOutline: alertCircleOutline,
+            chevronForward: chevronForwardOutline
         }
     },
     props: {
@@ -20,6 +25,11 @@ export default defineComponent({
             type: String,
             required: true,
             default: () => 'Titolo notifica'
+        },
+        sensorName: {
+            type: String,
+            required: true,
+            default: () => 'Nome del sensore'
         },
         content: {
             type: String,
@@ -39,14 +49,54 @@ export default defineComponent({
 </script>
 
 <template>
-<IonItem :color="severity" detail="true" button>
-    <IonIcon aria-hidden="true" :icon="warningOutline" slot="start"></IonIcon>
+<IonItem button>
+    <IonIcon 
+        :color="severity" 
+        aria-hidden="true" 
+        :icon="
+            severity === 'success'
+            ? checkmarkOutline
+                : severity === 'warning'
+                    ? alertOutline
+                    : warningOutline " 
+        slot="start">
+    </IonIcon>
     <IonLabel>
-        <h3>{{ title }}</h3>
-        <p>{{ content }}</p>
+        <strong>{{ title }}</strong>
+        <IonText>{{ sensorName }}</IonText><br />
+        <IonNote>{{ content }}</IonNote>
     </IonLabel>
+    <div class="metadata-end-wrapper" slot="end">
+        <IonNote color="medium">03:44</IonNote>
+        <IonIcon color="medium" :icon="chevronForward"></IonIcon>
+    </div>
 </IonItem>
 </template>
 
 <style scoped>
+.metadata-end-wrapper {
+    position: absolute;
+
+    top: 10px;
+    inset-inline-end: 10px;
+
+    font-size: 0.8rem;
+
+    display: flex;
+    align-items: center;
+}
+
+ion-label strong {
+    display: block;
+
+    max-width: calc(100% - 60px);
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+ion-label ion-note {
+    font-size: 0.9rem;
+}
 </style>

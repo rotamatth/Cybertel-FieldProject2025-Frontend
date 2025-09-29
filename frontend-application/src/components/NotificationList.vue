@@ -8,14 +8,16 @@ class NotificationData {
     severity: string;
     title: string;
     content: string;
+    sensorName: string;
 
-    public constructor(severity: string, title: string, content: string){
+    public constructor(severity: string, title: string, content: string, sensorName: string){
         if(!(severity === 'success' || severity === 'warning' || severity === 'danger')){
             throw new Error(`Severity: '${severity}' not admitted`)
         }
         this.severity = severity
         this.title = title;
         this.content = content;
+        this.sensorName = sensorName;
     }
 }
 
@@ -55,11 +57,11 @@ export default defineComponent({
 </IonButton>
 <IonPopover trigger="notifications-trigger" trigger-action="click">
     <IonList v-if="notifications.length !== 0" :inset="true">
-        <IonListHeader>
+        <IonListHeader color="light">
             <IonLabel>Notifiche</IonLabel>
             <IonButton>Vedi tutte</IonButton>
         </IonListHeader>
-        <Notification v-for="(notification, index) in notifications" :title="notification.title" :content="notification.content" :severity="notification.severity"></Notification>
+        <Notification v-for="(notification, index) in notifications" :title="notification.title" :content="notification.content" :severity="notification.severity" :sensor-name="notification.sensorName"></Notification>
     </IonList>
     <IonContent v-else class="ion-padding">
         <IonLabel>

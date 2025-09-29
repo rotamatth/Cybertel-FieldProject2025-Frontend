@@ -34,9 +34,9 @@ export default defineComponent({
         </IonButtons>
         <IonButtons slot="end">
             <NotificationList :notifications="[
-                {title: 'Tutto ok', severity: 'success', content:'Notifica non grave'},
-                {title: 'Meh', severity: 'warning', content:'Notifica non troppo grave'},
-                {title: 'SONO GUAI', severity: 'danger', content:'Notifica GRAVE'}
+                {title: 'Tutto ok', severity: 'success', content:'Notifica non grave', sensorName:'Sensore Albero di Mele'},
+                {title: 'Meh', severity: 'warning', content:'Notifica non troppo grave', sensorName:'Sensore Albero di Pere'},
+                {title: 'SONO GUAI', severity: 'danger', content:'Notifica GRAVE', sensorName:'Sensore Lattuga'}
             ]"></NotificationList>
             <IonButton aria-label="Profile">
                 <IonIcon slot="icon-only" :icon="personOutline"></IonIcon>
