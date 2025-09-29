@@ -1,10 +1,6 @@
 <template>
   <ion-page>
-    <ion-header :translucent="true">
-      <ion-toolbar>
-        <ion-title>Blank</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <Navbar></Navbar>
 
     <ion-content :fullscreen="true">
       <ion-header collapse="condense">
@@ -23,6 +19,7 @@
 
 <script setup lang="ts">
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import Navbar from '../components/Navbar.vue'
 </script>
 
 <style scoped>
