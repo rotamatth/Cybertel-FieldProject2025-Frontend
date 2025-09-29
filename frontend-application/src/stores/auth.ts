@@ -12,7 +12,6 @@ export const useAuthStore = defineStore('auth', {
     login(username: string, password: string) {
       this.user = { username }
       this.token = password
-      console.log(this.isLoggedIn)
     },
     logout() {
       this.user = null
