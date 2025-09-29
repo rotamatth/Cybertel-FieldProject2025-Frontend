@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue';
 import LoginPage from '../views/LoginPage.vue';
+import { pinia } from '@/main';
+import { useAuthStore } from '@/stores/auth';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -26,11 +28,11 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const isLoggedIn = !!localStorage.getItem('token') // or use a store
-
-  if (to.name !== 'Login' && !isLoggedIn) {
+  const auth = useAuthStore(pinia)
+  console.log(auth.isLoggedIn)
+  if (to.name !== 'Login' && !auth.isLoggedIn) {
     next({ name: 'Login' })
-  } else if (to.name === 'Login' && isLoggedIn) {
+  } else if (to.name === 'Login' && auth.isLoggedIn) {
     next({ name: 'Home' })
   } else {
     next()

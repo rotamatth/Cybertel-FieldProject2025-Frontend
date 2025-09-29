@@ -25,6 +25,7 @@ export default defineComponent({
     handleLogin(){
       const auth = useAuthStore()
       auth.login(this.username, this.password)
+      this.$router.push('home' || '/')
     }
   }
 })
@@ -44,7 +45,7 @@ export default defineComponent({
           <IonInput v-model="password" type="password"  label="Password" label-placement="stacked" placeholder="your-password" fill="outline">
               <IonInputPasswordToggle slot="end"></IonInputPasswordToggle>
           </IonInput>
-          <IonButton form="true" shape="round" @click="handleLogin">Login</IonButton>
+          <IonButton form=true type="button" shape="round" @click="handleLogin">Login</IonButton>
         </form>
       </div>
     </IonContent>
