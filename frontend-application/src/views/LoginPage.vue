@@ -2,6 +2,8 @@
 import { defineComponent } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonList, IonPage, IonImg, IonText } from '@ionic/vue'
+import { login } from '@/services/auth'
+import { useRouter } from 'vue-router'
 
 export default defineComponent({
   name: "LoginPage",
@@ -21,11 +23,21 @@ export default defineComponent({
       password: ''
     }
   },
+  setup() {
+    const router = useRouter();
+
+    async function doLogin() {
+      const result = await login();
+      if (result?.access_token) {
+        router.replace("/home");
+      }
+    }
+
+    return { doLogin };
+  },
   methods: {
-    handleLogin(){
-      const auth = useAuthStore()
-      auth.login(this.username, this.password)
-      this.$router.push('home' || '/')
+    async handleLogin(){
+      await login()
     }
   }
 })
@@ -40,13 +52,7 @@ export default defineComponent({
           alt="cybertelgroup logo"
         >
         </IonImg>
-        <form class="ion-align-self-center">
-          <IonInput v-model="username" label="Username" label-placement="stacked" placeholder="your-username" fill="outline"></IonInput>
-          <IonInput v-model="password" type="password"  label="Password" label-placement="stacked" placeholder="your-password" fill="outline">
-              <IonInputPasswordToggle slot="end"></IonInputPasswordToggle>
-          </IonInput>
-          <IonButton form=true type="button" shape="round" @click="handleLogin">Login</IonButton>
-        </form>
+        <IonButton form=true type="button" shape="round" @click="handleLogin">Login</IonButton>
       </div>
     </IonContent>
   </IonPage>
