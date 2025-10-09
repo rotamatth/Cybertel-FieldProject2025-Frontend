@@ -1,8 +1,14 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { getValidToken } from '@/services/auth'
+import initRouter from './router';
 import App from './App.vue'
-import router from './router';
 
 import { IonicVue } from '@ionic/vue';
+
+// CSS for leaflet map
+// import '@leaflet/dist/leaflet.css';
+// import './theme/style.css'
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/vue/css/core.css';
@@ -34,10 +40,25 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Theme variables */
 import './theme/variables.css';
 
-const app = createApp(App)
-  .use(IonicVue)
-  .use(router);
+export const pinia = createPinia()
 
-router.isReady().then(() => {
-  app.mount('#app');
-});
+const initApp = async () => {
+  const app = createApp(App)
+
+  const router = initRouter()
+
+  router.beforeEach(async (to, from, next) => {
+    const token = await getValidToken()
+    if (!token && to.path !== '/login') {
+      return next('/login')
+    }
+    return next()
+  })
+
+  app.use(IonicVue)
+  app.use(pinia)
+  app.use(router)
+  app.mount('#app')
+}
+
+initApp()
