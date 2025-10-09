@@ -1,6 +1,5 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { useAuthStore } from '@/stores/auth'
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonList, IonPage, IonImg, IonText } from '@ionic/vue'
 import { login } from '@/services/auth'
 import { useRouter } from 'vue-router'
@@ -28,17 +27,12 @@ export default defineComponent({
 
     async function doLogin() {
       const result = await login();
-      if (result?.access_token) {
-        router.replace("/home");
+      if (result) {
+        await router.replace("/home");
       }
     }
 
     return { doLogin };
-  },
-  methods: {
-    async handleLogin(){
-      await login()
-    }
   }
 })
 </script>
@@ -52,7 +46,7 @@ export default defineComponent({
           alt="cybertelgroup logo"
         >
         </IonImg>
-        <IonButton form=true type="button" shape="round" @click="handleLogin">Login</IonButton>
+        <IonButton form=true type="button" shape="round" @click="doLogin">Login</IonButton>
       </div>
     </IonContent>
   </IonPage>
