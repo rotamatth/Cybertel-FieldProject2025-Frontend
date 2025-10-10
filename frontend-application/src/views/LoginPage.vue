@@ -56,12 +56,12 @@ export default defineComponent({
 .logo {
   width: 80%;
   max-width: 400px;
-  content: url("https://www.cybertelgroup.com/assets/images/cybertelgrouplogo-350x122.png");
+  content: url('../../public/logo_nero.png');
 }
 
 @media (prefers-color-scheme: dark) {
   .logo {
-    content: url("https://www.cybertelgroup.com/assets/images/cybertelgrouplogowhite-350x122.png");
+    content: url('../../public/logo_bianco.png');
   }
 }
 

@@ -1,17 +1,23 @@
 <template>
   <ion-page>
     <Navbar></Navbar>
-
     <ion-content :fullscreen="true">
-      <!-- <Map></Map> -->
+      <Map :pin-points="points"></Map>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
-// import Map from '../components/Map.vue';
-import Navbar from '../components/Navbar.vue'
+import { IonContent, IonPage } from '@ionic/vue';
+import Map from '../components/Map.vue';
+import Navbar from '../components/Navbar.vue';
+import { PinPointInfo } from '@/components/PinPoint.vue';
+
+const points: PinPointInfo[] = [
+  new PinPointInfo('1', 'success', 'Sensor Roma', new Date(), 41.9028, 12.4964),
+  new PinPointInfo('2', 'warning', 'Sensor Napoli', new Date(), 40.8518, 14.2681),
+]
+
 </script>
 
 <style scoped>

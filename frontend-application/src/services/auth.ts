@@ -59,15 +59,47 @@ export async function login() {
 }
 
 export async function logout() {
-  const idToken = await SecureStorage.get("id_token"); // optional but useful
+  const idToken = await SecureStorage.get("access_token"); // optional but useful
   await GenericOAuth2.logout(config, idToken as string);
-
   await SecureStorage.clear();
+}
+
+function jwtDecode(token: string | undefined) {
+  if(token === undefined ){
+    return false
+  }
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      window
+        .atob(base64)
+        .split("")
+        .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+        .join("")
+    );
+
+    const decoded = JSON.parse(jsonPayload);
+
+    // Check if token has expired
+    if (decoded.exp) {
+      const currentTime = Math.floor(Date.now() / 1000);
+      if (decoded.exp < currentTime) {
+        console.warn("Token has expired!");
+        return null;
+      }
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Invalid JWT token", error);
+    return false;
+  }
 }
 
 export async function getValidToken() {
   const token = await SecureStorage.get("access_token");
-  return token || null;
+  return jwtDecode(token?.toString())? token: null;
 }
 
 export async function refresh() {

@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent, PropType} from 'vue'
+import { defineComponent, PropType } from 'vue'
 import { IonButton, IonIcon, IonPopover, IonContent, IonList, IonListHeader, IonLabel, IonItem, IonBadge } from '@ionic/vue';
 import { notificationsOutline, warningOutline } from 'ionicons/icons';
 import Notification from './Notification.vue';
