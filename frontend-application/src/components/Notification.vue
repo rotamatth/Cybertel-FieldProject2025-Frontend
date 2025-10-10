@@ -52,12 +52,7 @@ export default defineComponent({
             validator: (value: string) => {
                 return ['success', 'warning', 'danger'].includes(value)
             }
-        },
-        // time: {
-        //     type: Date,
-        //     required: true,
-        //     default: () => Date(),
-        // }
+        }
     }
 })
 </script>
