@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonContent, IonPage } from '@ionic/vue';
 import Map from '../components/Map.vue';
 import Navbar from '../components/Navbar.vue';
 import { PinPointInfo } from '@/components/PinPoint.vue';

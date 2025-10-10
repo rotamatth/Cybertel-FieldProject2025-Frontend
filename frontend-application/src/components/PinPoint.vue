@@ -130,7 +130,9 @@ export default defineComponent({
 </script>
 
 <template>
-<IonIcon :id="`pin-${pinPointInfo.sensorId}`" :icon="locationSharp" aria-hidden="true" class="pinpoint-icon" :color="pinPointInfo.severity"></IonIcon>
+<IonButton :id="`pin-${pinPointInfo.sensorId}`" fill="clear" aria-label="Pin">
+    <IonIcon slot="icon-only" :icon="locationSharp" :color="pinPointInfo.severity" class="pinpoint-icon"></IonIcon>
+</IonButton>
 <IonPopover :trigger="`pin-${pinPointInfo.sensorId}`" side="top" alignment="center" class="popover-with-arrow">
     <IonCard>
         <IonCardHeader>

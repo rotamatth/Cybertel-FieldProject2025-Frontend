@@ -1,7 +1,7 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
 import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton } from '@ionic/vue';
-import { personOutline, notificationsOutline, addOutline } from 'ionicons/icons';
+import { personOutline, notificationsOutline, addOutline, homeOutline } from 'ionicons/icons';
 import NotificationList from './NotificationList.vue';
 
 export default defineComponent({
@@ -20,7 +20,8 @@ export default defineComponent({
         return {
             personOutline: personOutline,
             notificationsOutline: notificationsOutline,
-            add: addOutline
+            add: addOutline,
+            home: homeOutline
         }
     }
 })
@@ -37,6 +38,9 @@ export default defineComponent({
             </IonFab>
         </IonButtons>
         <IonButtons slot="end">
+            <IonButton aria-label="Home" href="/farms" router-direction="forward">
+                <IonIcon slot="icon-only" :icon="home"></IonIcon>
+            </IonButton>
             <NotificationList :notifications="[
                 {title: 'Tutto ok', severity: 'success', content:'Notifica non grave', sensorName:'Sensore Albero di Mele'},
                 {title: 'Meh', severity: 'warning', content:'Notifica non troppo grave', sensorName:'Sensore Albero di Pere'},
