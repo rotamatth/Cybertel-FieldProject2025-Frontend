@@ -3,8 +3,8 @@ import {defineComponent} from 'vue'
 import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton, IonFabList } from '@ionic/vue';
 import { personOutline, notificationsOutline, addOutline, homeOutline } from 'ionicons/icons';
 import NotificationList from './NotificationList.vue';
-import sensorIcon from '@/assets/xfce-sensors-svgrepo-com.svg';
-import farmIcon from '@/assets/farm-svgrepo-com.svg'
+import sensorIcon from '@/assets/sensor-icon.svg';
+import farmIcon from '@/assets/farm-icon.svg'
 
 export default defineComponent({
     name: 'Navbar',
@@ -41,7 +41,7 @@ export default defineComponent({
                     <IonIcon :icon="add"></IonIcon>
                 </IonFabButton>
                 <IonFabList side="end">
-                    <IonFabButton href="/new_sensor">
+                    <IonFabButton>
                         <IonIcon :src="sensorIcon"></IonIcon>
                     </IonFabButton>
                     <IonFabButton href="/new_farm">
