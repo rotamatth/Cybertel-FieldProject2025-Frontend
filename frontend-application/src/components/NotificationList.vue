@@ -3,23 +3,7 @@ import { defineComponent, PropType } from 'vue'
 import { IonButton, IonIcon, IonPopover, IonContent, IonList, IonListHeader, IonLabel, IonItem, IonBadge } from '@ionic/vue';
 import { notificationsOutline, warningOutline } from 'ionicons/icons';
 import Notification from './Notification.vue';
-
-class NotificationData {
-    severity: string;
-    title: string;
-    content: string;
-    sensorName: string;
-
-    public constructor(severity: string, title: string, content: string, sensorName: string){
-        if(!(severity === 'success' || severity === 'warning' || severity === 'danger')){
-            throw new Error(`Severity: '${severity}' not admitted`)
-        }
-        this.severity = severity
-        this.title = title;
-        this.content = content;
-        this.sensorName = sensorName;
-    }
-}
+import { NotificationData } from '@/services/notifications';
 
 
 export default defineComponent({

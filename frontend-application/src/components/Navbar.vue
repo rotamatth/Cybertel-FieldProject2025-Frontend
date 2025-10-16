@@ -41,10 +41,10 @@ export default defineComponent({
                     <IonIcon :icon="add"></IonIcon>
                 </IonFabButton>
                 <IonFabList side="end">
-                    <IonFabButton>
+                    <IonFabButton href="/new/sensor">
                         <IonIcon :src="sensorIcon"></IonIcon>
                     </IonFabButton>
-                    <IonFabButton href="/new_farm">
+                    <IonFabButton href="/new/farm">
                         <IonIcon :src="farmIcon"></IonIcon>
                     </IonFabButton>
                 </IonFabList>

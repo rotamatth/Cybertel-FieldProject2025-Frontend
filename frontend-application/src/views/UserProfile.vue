@@ -1,24 +1,12 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { useRouter } from 'vue-router';
-import axios from 'axios';
-import { getValidToken, logout } from '@/services/auth'
+import { logout } from '@/services/auth'
 import { IonAvatar, IonButton, IonIcon, IonItem, IonLabel, IonList, IonText } from '@ionic/vue';
 import { logOutOutline } from 'ionicons/icons';
-
-class UserInfo {
-  username: string
-  email: string
-  firstName: string
-  lastName: string
-
-  constructor(data?: Partial<UserInfo>) {
-    this.username = data?.username ?? ''
-    this.email = data?.email ?? ''
-    this.firstName = data?.firstName ?? ''
-    this.lastName = data?.lastName ?? ''
-  }
-}
+import { UserInfo } from '@/services/user';
+import { getUserInfo } from '@/services/user';
+import FormButton from '@/components/FormButton.vue';
 
 export default defineComponent({
     name: 'UserProfile',
@@ -29,7 +17,8 @@ export default defineComponent({
         IonLabel,
         IonText,
         IonButton,
-        IonIcon
+        IonIcon,
+        FormButton
     },
     data () {
         return {
@@ -50,16 +39,7 @@ export default defineComponent({
         return { doLogout }
     },
     async mounted () {
-        axios
-        .get(
-            `${import.meta.env.VITE_BACKEND_URL}/users/me/details`,
-        {
-            headers:{
-                'Authorization': `Bearer ${await getValidToken()}`
-            }
-
-        })
-        .then(response => (this.userInfo = response.data))
+       this.userInfo = await getUserInfo();
     }
 })
 </script>
@@ -111,10 +91,11 @@ export default defineComponent({
                 </IonItem>
             </IonList>
             <div class="logout-container">
-                <IonButton expand="block" color="danger" @click="doLogout">
+                <FormButton color="danger" @click="doLogout" label="Logout" :icon="logOutOutline"></FormButton>
+                <!-- <IonButton expand="block" color="danger" @click="doLogout">
                     <IonIcon aria-hidden="true" :icon="logOutOutline" slot="start"></IonIcon>
                     Logout
-                </IonButton>
+                </IonButton> -->
             </div>
         </ion-content>
   </ion-page>
