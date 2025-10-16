@@ -1,8 +1,10 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
-import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton } from '@ionic/vue';
+import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton, IonFabList } from '@ionic/vue';
 import { personOutline, notificationsOutline, addOutline, homeOutline } from 'ionicons/icons';
 import NotificationList from './NotificationList.vue';
+import sensorIcon from '@/assets/sensor-icon.svg';
+import farmIcon from '@/assets/farm-icon.svg'
 
 export default defineComponent({
     name: 'Navbar',
@@ -14,14 +16,17 @@ export default defineComponent({
         IonButtons,
         NotificationList,
         IonFabButton,
-        IonFab
+        IonFab,
+        IonFabList
     },
     data() {
         return {
             personOutline: personOutline,
             notificationsOutline: notificationsOutline,
             add: addOutline,
-            home: homeOutline
+            home: homeOutline,
+            farmIcon: farmIcon,
+            sensorIcon: sensorIcon
         }
     }
 })
@@ -35,11 +40,19 @@ export default defineComponent({
                 <IonFabButton size="small">
                     <IonIcon :icon="add"></IonIcon>
                 </IonFabButton>
+                <IonFabList side="end">
+                    <IonFabButton>
+                        <IonIcon :src="sensorIcon"></IonIcon>
+                    </IonFabButton>
+                    <IonFabButton href="/new_farm">
+                        <IonIcon :src="farmIcon"></IonIcon>
+                    </IonFabButton>
+                </IonFabList>
             </IonFab>
         </IonButtons>
         <IonButtons slot="end">
             <IonButton aria-label="Home" href="/farms" router-direction="forward">
-                <IonIcon slot="icon-only" :icon="home"></IonIcon>
+                <IonIcon slot="icon-only" :src="farmIcon"></IonIcon>
             </IonButton>
             <NotificationList :notifications="[
                 {title: 'Tutto ok', severity: 'success', content:'Notifica non grave', sensorName:'Sensore Albero di Mele'},
