@@ -1,6 +1,12 @@
 import { GenericOAuth2 } from "@capacitor-community/generic-oauth2";
 import { SecureStorage } from "@aparajita/capacitor-secure-storage";
 
+/**
+ * OAuth2 configuration for Keycloak authentication.
+ * 
+ * Uses the GenericOAuth2 Capacitor plugin to handle authentication
+ * with the Authorization Code flow with PKCE.
+ */
 export const config = {
   authorizationBaseUrl: `${import.meta.env.VITE_KEYCLOAK_URL}/realms/${import.meta.env.VITE_KEYCLOAK_REALM}/protocol/openid-connect/auth`,
   scope: "openid profile email offline_access",
@@ -17,7 +23,18 @@ export const config = {
   logsEnabled: true,
 };
 
-export async function login() {
+
+/**
+ * Performs OAuth2 login using Keycloak.
+ * 
+ * 1. Opens the OAuth2 authorization screen.
+ * 2. Exchanges the authorization code for access and refresh tokens.
+ * 3. Stores tokens securely using SecureStorage.
+ * 
+ * @returns {Promise<boolean>} True if login succeeded, false otherwise.
+ * @throws {any} Rethrows any errors from the OAuth2 flow.
+ */
+export async function login(): Promise<boolean> {
   try {
     let result = await GenericOAuth2.authenticate(config);
 
@@ -58,13 +75,26 @@ export async function login() {
   }
 }
 
+/**
+ * Logs out the current user.
+ * 
+ * 1. Optionally retrieves the access token.
+ * 2. Calls the GenericOAuth2 logout endpoint.
+ * 3. Clears all stored tokens from SecureStorage.
+ */
 export async function logout() {
   const idToken = await SecureStorage.get("access_token"); // optional but useful
   await GenericOAuth2.logout(config, idToken as string);
   await SecureStorage.clear();
 }
 
-function jwtDecode(token: string | undefined) {
+/**
+ * Decodes a JWT token and checks its expiration.
+ * 
+ * @param {string | undefined} token JWT token to decode
+ * @returns {boolean | null} True if token is valid, null if expired, false if invalid
+ */
+function jwtDecode(token: string | undefined): boolean | null {
   if(token === undefined ){
     return false
   }
@@ -97,12 +127,26 @@ function jwtDecode(token: string | undefined) {
   }
 }
 
-export async function getValidToken() {
+/**
+ * Retrieves a valid access token if it exists and is not expired.
+ * 
+ * @returns {Promise<string | null>} Access token or null if invalid/expired
+ */
+export async function getValidToken(): Promise<string | null> {
   const token = await SecureStorage.get("access_token");
-  return jwtDecode(token?.toString())? token: null;
+  return jwtDecode(token?.toString())? token as string | null: null;
 }
 
-export async function refresh() {
+/**
+ * Refreshes the access token using the stored refresh token.
+ * 
+ * 1. Retrieves refresh token from SecureStorage.
+ * 2. Calls GenericOAuth2 refreshToken endpoint.
+ * 3. Updates stored access and refresh tokens.
+ * 
+ * @returns {Promise<string | null>} The new access token or null if refresh failed
+ */
+export async function refresh(): Promise<string | null> {
   const refreshToken = await SecureStorage.get("refresh_token");
   if (!refreshToken) return null;
 
