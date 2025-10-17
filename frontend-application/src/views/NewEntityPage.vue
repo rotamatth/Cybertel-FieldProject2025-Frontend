@@ -1,6 +1,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonText } from '@ionic/vue'
+import sensorIcon from '@/assets/sensor-icon.svg';
+import farmIcon from '@/assets/farm-icon.svg'
 
 // The two possible forms this page can render
 import NewFarmForm from '@/components/NewFarmForm.vue';
@@ -19,7 +21,9 @@ export default defineComponent({
     IonContent,
     NewFarmForm,
     NewSensorForm,
-    FormButton
+    FormButton,
+    IonIcon,
+    IonText
   },
 
   // Props allow the page to know *which type* of form to show
@@ -36,7 +40,11 @@ export default defineComponent({
     return {
         // This will hold the actual data object for the form
         // It must implement the Entity interface (i.e., have createEntity())
-        formData: {} as Entity
+        formData: {} as Entity,
+
+        // Icons
+        farmIcon: farmIcon,
+        sensorIcon: sensorIcon
     }
   },
   computed: {
@@ -55,20 +63,19 @@ export default defineComponent({
 
 <template>
 <IonPage>
-  <IonHeader>
-    <IonToolbar>
-      <IonTitle>{{ title }}</IonTitle>
-    </IonToolbar>
-  </IonHeader>
-
   <IonContent class="ion-padding">
     <div class="container">
+        <h2 style="text-align: center;">
+            {{ title }} 
+            <IonIcon slot="icon-only" :src="type === 'farm'? farmIcon: sensorIcon"/>
+        </h2>
         <!-- Conditionally render the appropriate form -->
         <NewFarmForm v-if="type === 'farm'" @update:modelValue="formData = $event"/>
         <NewSensorForm v-else @update:modelValue="formData = $event" />
-        <div class="button-container">
-            <FormButton @click="submitForm"></FormButton>
-        </div>
+        <FormButton @click="submitForm" color="success"></FormButton>
+        <IonText v-if="type === 'sensor'">
+            * Per creare un sensore è necessario avere una fattoria a cui connetterlo!
+        </IonText>
     </div>
   </IonContent>
 </IonPage>
@@ -84,10 +91,10 @@ export default defineComponent({
 .container {
   height: 100%;
   width: 100%;
-  padding: 10%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-content: center;
+  gap: 1em;
 }
 </style>
