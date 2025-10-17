@@ -1,5 +1,5 @@
 import { Geolocation, Position, PermissionStatus } from '@capacitor/geolocation'
-import { DataType, SecureStorage } from '@aparajita/capacitor-secure-storage';
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
 const STORAGE_KEY: string = 'gps-permissions';
 
