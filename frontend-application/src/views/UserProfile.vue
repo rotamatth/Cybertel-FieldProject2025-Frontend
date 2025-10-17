@@ -92,10 +92,6 @@ export default defineComponent({
             </IonList>
             <div class="logout-container">
                 <FormButton color="danger" @click="doLogout" label="Logout" :icon="logOutOutline"></FormButton>
-                <!-- <IonButton expand="block" color="danger" @click="doLogout">
-                    <IonIcon aria-hidden="true" :icon="logOutOutline" slot="start"></IonIcon>
-                    Logout
-                </IonButton> -->
             </div>
         </ion-content>
   </ion-page>

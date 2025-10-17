@@ -64,15 +64,23 @@ export default defineComponent({
   <IonContent class="ion-padding">
     <div class="container">
         <!-- Conditionally render the appropriate form -->
-        <NewFarmForm v-if="type === 'farm'" v-model="formData" />
-        <NewSensorForm v-else v-model="formData" />
-        <FormButton @click="submitForm"></FormButton>
+        <NewFarmForm v-if="type === 'farm'" @update:modelValue="formData = $event"/>
+        <NewSensorForm v-else @update:modelValue="formData = $event" />
+        <div class="button-container">
+            <FormButton @click="submitForm"></FormButton>
+        </div>
     </div>
   </IonContent>
 </IonPage>
 </template>
 
 <style scoped>
+.button-container {
+  margin: 2em 1em;
+  display: flex;
+  justify-content: center;
+}
+
 .container {
   height: 100%;
   width: 100%;

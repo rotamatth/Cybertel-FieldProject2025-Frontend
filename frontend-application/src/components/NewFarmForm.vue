@@ -35,16 +35,11 @@ export default defineComponent({
 </script>
 
 <template>
-    <IonList>
-      <IonItem>
-        <!-- Text input bound to 'name' -->
-        <IonInput
-          label-placement="floating"
-          fill="outline"
-          label="Nome della fattoria"
-          :clear-input="true"
-          v-model="name"
-        />
-      </IonItem>
-    </IonList>
+<IonInput
+  label-placement="floating"
+  fill="outline"
+  label="Nome della fattoria"
+  :clear-input="true"
+  v-model="name"
+/>
 </template>

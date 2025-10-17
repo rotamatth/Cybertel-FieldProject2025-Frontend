@@ -45,22 +45,16 @@ export default defineComponent({
 </script>
 
 <template>
-    <IonList>
-      <IonItem>
-        <IonInput
-          label-placement="floating"
-          fill="outline"
-          label="Nome del sensore"
-          :clear-input="true"
-          v-model="name"
-        />
-      </IonItem>
-      <IonItem>
-        <IonSelect aria-label="Farm" interface="popover" placeholder="Seleziona una fattoria" v-model="selectedFarm">
-          <IonSelectOption v-for="farm in farms" :key="farm.farm_uuid" :value="farm.farm_uuid">
-            {{ farm.name }}
-          </IonSelectOption>
-        </IonSelect>
-      </IonItem>
-    </IonList>
+<IonInput
+  label-placement="floating"
+  fill="outline"
+  label="Nome del sensore"
+  :clear-input="true"
+  v-model="name"
+/>
+<IonSelect aria-label="Farm" interface="popover" placeholder="Seleziona una fattoria" v-model="selectedFarm">
+  <IonSelectOption v-for="farm in farms" :key="farm.farm_uuid" :value="farm.farm_uuid">
+    {{ farm.name }}
+  </IonSelectOption>
+</IonSelect>
 </template>
