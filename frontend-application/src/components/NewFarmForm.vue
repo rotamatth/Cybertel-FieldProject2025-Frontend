@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { IonButton, IonIcon, IonInput, IonItem, IonList } from '@ionic/vue'
 import { saveOutline } from 'ionicons/icons'
 import FormButton from './FormButton.vue';
+import { FarmData } from '@/services/farm';
 
 export default defineComponent({
   name: 'NewFarmForm',
@@ -16,13 +17,18 @@ export default defineComponent({
   },
   data() {
     return {
+        // Model bound to the text input
         name: '',
         saveOutline: saveOutline
     }
   },
   watch: {
+    // Whenever the name changes, emit a new FarmData instance up to the parent
     name() {
-      this.$emit('update:modelValue', { name: this.name })
+      this.$emit(
+        'update:modelValue', 
+        new FarmData({name: this.name}) 
+    )
     }
   }
 })
@@ -31,6 +37,7 @@ export default defineComponent({
 <template>
     <IonList>
       <IonItem>
+        <!-- Text input bound to 'name' -->
         <IonInput
           label-placement="floating"
           fill="outline"

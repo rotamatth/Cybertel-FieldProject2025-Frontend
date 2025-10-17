@@ -1,10 +1,13 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue'
+
+// The two possible forms this page can render
 import NewFarmForm from '@/components/NewFarmForm.vue';
 import NewSensorForm from '@/components/NewSensorForm.vue';
+
 import FormButton from '@/components/FormButton.vue';
-import { FarmData } from '@/services/farm';
+import { Entity } from '@/services/entity_interface';
 
 export default defineComponent({
   name: 'NewEntityPage',
@@ -18,33 +21,33 @@ export default defineComponent({
     NewSensorForm,
     FormButton
   },
+
+  // Props allow the page to know *which type* of form to show
   props: {
     type: {
       type: String,
       required: true,
+
+      // Validator ensures that only valid entity types are passed
       validator: (v: string) => ['farm', 'sensor'].includes(v)
     }
   },
   data() {
     return {
-        formData: {} as Record<string, any>
+        // This will hold the actual data object for the form
+        // It must implement the Entity interface (i.e., have createEntity())
+        formData: {} as Entity
     }
   },
   computed: {
+    // Dynamically choose the page title based on the `type` prop
     title(): string {
       return this.type === 'farm' ? 'Nuova fattoria' : 'Nuovo sensore'
     }
   },
   methods: {
     async submitForm() {
-      if (this.type === 'farm') {
-        const farm = new FarmData('', this.formData.name, 0, 0)
-        await farm.createEntity()
-        console.log('Farm created!')
-      } else {
-        // TODO: replace with your SensorData class once implemented
-        console.log('Sensor form data:', this.formData)
-      }
+      this.formData.createEntity()
     }
   }
 })
@@ -60,6 +63,7 @@ export default defineComponent({
 
   <IonContent class="ion-padding">
     <div class="container">
+        <!-- Conditionally render the appropriate form -->
         <NewFarmForm v-if="type === 'farm'" v-model="formData" />
         <NewSensorForm v-else v-model="formData" />
         <FormButton @click="submitForm"></FormButton>
