@@ -11,9 +11,6 @@ import NewSensorForm from '@/components/NewSensorForm.vue';
 import FormButton from '@/components/FormButton.vue';
 import { Entity } from '@/services/entity_interface';
 import { useRouter } from 'vue-router';
-import { toastController } from "@ionic/vue";
-import { FarmData } from '@/services/farm';
-import { SensorData } from '@/services/sensor';
 
 export default defineComponent({
   name: 'NewEntityPage',

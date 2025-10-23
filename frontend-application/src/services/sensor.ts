@@ -2,7 +2,6 @@ import axios, { AxiosError } from "axios";
 import { getValidToken } from '@/services/auth'
 import { Entity } from "./entity_interface";
 import { errorHandler, ErrorMessageHandler } from "./errors";
-import { toastController } from "@ionic/vue";
 import { successToast } from "./toast";
 
 /**
