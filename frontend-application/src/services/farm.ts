@@ -89,7 +89,7 @@ export class FarmData implements Entity, ErrorMessageHandler {
         try{
             let response = await axios
                 .post(
-                    `${import.meta.env.VITE_BACKEND_URL}/farms`, 
+                    `${import.meta.env.VITE_BACKEND_URL}/users/farms`, 
                     this.bodyForPostRequest(),
                     {
                         headers: {
