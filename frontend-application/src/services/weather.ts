@@ -1,11 +1,50 @@
 import { PinPointInfo } from '@/components/PinPoint.vue';
 import { fetchWeatherApi } from 'openmeteo';
 
-const currentFull = ["temperature_2m", "relative_humidity_2m", "apparent_temperature", "is_day", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "precipitation", "rain", "showers", "snowfall", "weather_code", "cloud_cover", "pressure_msl", "surface_pressure"]
+/**
+ * List of weather variables for a full detailed forecast.
+ */
+const currentFull = [
+  "temperature_2m",
+  "relative_humidity_2m",
+  "apparent_temperature",
+  "is_day",
+  "wind_speed_10m",
+  "wind_direction_10m",
+  "wind_gusts_10m",
+  "precipitation",
+  "rain",
+  "showers",
+  "snowfall",
+  "weather_code",
+  "cloud_cover",
+  "pressure_msl",
+  "surface_pressure"
+];
 
-const currentSimple = ["temperature_2m", "is_day", "wind_direction_10m", "precipitation", "rain", "showers", "snowfall", "cloud_cover", "wind_speed_10m"]
+/**
+ * List of weather variables for a simplified forecast.
+ */
+const currentSimple = [
+  "temperature_2m",
+  "is_day",
+  "wind_direction_10m",
+  "precipitation",
+  "rain",
+  "showers",
+  "snowfall",
+  "cloud_cover",
+  "wind_speed_10m"
+];
 
-export function createParams(pinPoint: PinPointInfo, current: Array<String>){
+/**
+ * Creates the parameter object for Open-Meteo API requests.
+ * 
+ * @param {PinPointInfo} pinPoint - The geographic point for which to fetch weather.
+ * @param {string[]} current - Array of requested weather variables.
+ * @returns {object} The parameters object for the API request.
+ */
+export function createParams(pinPoint: PinPointInfo, current: Array<String>): {}{
     const params = {
         latitude: pinPoint.latitude,
         longitude: pinPoint.longitude,
@@ -15,7 +54,16 @@ export function createParams(pinPoint: PinPointInfo, current: Array<String>){
     return params
 }
 
-export async function getSimpleMeteo(pinPoint: PinPointInfo){
+/**
+ * Fetches a simplified current weather forecast for a given pin point.
+ * 
+ * Uses the `currentSimple` variable list for the API request.
+ * Converts API timestamps to local time using `utcOffsetSeconds`.
+ * 
+ * @param {PinPointInfo} pinPoint - The geographic point for which to fetch weather.
+ * @returns {Promise<object>} An object containing the simplified current weather data.
+ */
+export async function getSimpleMeteo(pinPoint: PinPointInfo): Promise<object>{
     const url = "https://api.open-meteo.com/v1/forecast";
     const responses = await fetchWeatherApi(url, createParams(pinPoint, currentSimple));
     const response = responses[0];
@@ -41,7 +89,16 @@ export async function getSimpleMeteo(pinPoint: PinPointInfo){
     return weatherData
 }
 
-export async function getMeteoInfo(pinPoint: PinPointInfo){
+/**
+ * Fetches a detailed current weather forecast for a given pin point.
+ * 
+ * Uses the `currentFull` variable list for the API request.
+ * Converts API timestamps to local time using `utcOffsetSeconds`.
+ * 
+ * @param {PinPointInfo} pinPoint - The geographic point for which to fetch weather.
+ * @returns {Promise<object>} An object containing the detailed current weather data.
+ */
+export async function getMeteoInfo(pinPoint: PinPointInfo): Promise<object>{
     const url = "https://api.open-meteo.com/v1/forecast";
     const responses = await fetchWeatherApi(url, createParams(pinPoint, currentFull));
     const response = responses[0];

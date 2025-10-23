@@ -3,6 +3,7 @@ import { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue';
 import LoginPage from '../views/LoginPage.vue';
 import UserProfile from '@/views/UserProfile.vue';
+import NewEntityPage from '@/views/NewEntityPage.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -23,6 +24,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/me',
     name: 'My Profile',
     component: UserProfile
+  },
+  {
+    path: '/new/:type',
+    component: NewEntityPage,
+    props: true
   }
 ]
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, onMounted, PropType, nextTick } from "vue";
+import { defineComponent, PropType, nextTick } from "vue";
 import "ol/ol.css";
 import Map from "ol/Map";
 import View from "ol/View";
@@ -9,6 +9,7 @@ import { useGeographic } from "ol/proj";
 import Overlay from "ol/Overlay";
 import { createApp } from "vue";
 import PinPoint, { PinPointInfo } from "./PinPoint.vue";
+import { getCoordinates, Coordinates } from "@/services/coordinate";
 
 export default defineComponent({
   name: "Map",
@@ -21,16 +22,23 @@ export default defineComponent({
   },
   data() {
     return {
-      mainMap: null as unknown as Map,
-      initialCoordinates: [12.4964, 41.9028], // Example: Rome
+      mainMap: null as unknown as Map
     };
   },
   async mounted() {
     this.initMap();
   },
   methods: {
+    async obtainGpsLocation() {
+      let coords: Coordinates = await getCoordinates()
+      console.log("COORDINATES: ", coords.longitude, coords.latitude)
+      return [coords.longitude, coords.latitude]
+    },
     async initMap() {
+      await nextTick(); // Ensure DOM ready
       useGeographic();
+
+      const center = await this.obtainGpsLocation();
 
       this.mainMap = new Map({
         layers: [
@@ -40,7 +48,7 @@ export default defineComponent({
         ],
         target: "map",
         view: new View({
-          center: this.initialCoordinates,
+          center,
           zoom: 10,
         }),
       });
