@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { getValidToken } from '@/services/auth'
 import { Entity } from "./entity_interface";
-import { errorHandler, ErrorMessageHandler } from "./errors";
+import { developmentLogs, errorHandler, ErrorMessageHandler } from "./errors";
 import { successToast } from "./toast";
 
 /**
@@ -118,14 +118,19 @@ export class FarmData implements Entity, ErrorMessageHandler {
  * @throws {any} Throws if the GET request fails.
  */
 export async function getFarmList(): Promise<Array<FarmData>> {
-    let response = await 
-        axios.get(
-            `${import.meta.env.VITE_BACKEND_URL}/users/farms`,
-            {
-                headers:{
-                    'Authorization': `Bearer ${await getValidToken()}`
-                }
-            })
-    let farmData: Array<FarmData> = response.data
-    return farmData
+    try{
+        let response = await 
+            axios.get(
+                `${import.meta.env.VITE_BACKEND_URL}/users/farms`,
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                })
+        let farmData: Array<FarmData> = response.data
+        return farmData
+    } catch (error) {
+        developmentLogs(error as AxiosError)
+        return []
+    }
 }

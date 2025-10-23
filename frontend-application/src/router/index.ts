@@ -4,6 +4,7 @@ import HomePage from '../views/HomePage.vue';
 import LoginPage from '../views/LoginPage.vue';
 import UserProfile from '@/views/UserProfile.vue';
 import NewEntityPage from '@/views/NewEntityPage.vue';
+import FarmListPage from '../views/FarmListPage.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -24,6 +25,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/me',
     name: 'My Profile',
     component: UserProfile
+  },
+  {
+    path: '/farm_list',
+    name: 'Farm list',
+    component: FarmListPage
   },
   {
     path: '/new/:type',

@@ -51,7 +51,7 @@ export default defineComponent({
             </IonFab>
         </IonButtons>
         <IonButtons slot="end">
-            <IonButton aria-label="Home" href="/farms" router-direction="forward">
+            <IonButton aria-label="Home" href="/farm_list" router-direction="forward">
                 <IonIcon slot="icon-only" :src="farmIcon"></IonIcon>
             </IonButton>
             <NotificationList :notifications="[
