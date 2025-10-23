@@ -1,6 +1,8 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { getValidToken } from '@/services/auth'
 import { Entity } from "./entity_interface";
+import { errorHandler, ErrorMessageHandler } from "./errors";
+import { successToast } from "./toast";
 
 /**
  * Optional parameters for constructing a FarmData object.
@@ -8,9 +10,9 @@ import { Entity } from "./entity_interface";
  */
 interface FarmDataParams {
     /** Unique identifier of the farm */
-    farm_uuid?: string;
+    farmUuid?: string;
     /** Name of the farm */
-    name?: string;
+    farmName?: string;
     /** Latitude of the farm's location */
     latitude?: number;
     /** Longitude of the farm's location */
@@ -22,9 +24,9 @@ interface FarmDataParams {
  * 
  * @implements Entity interface, allowing creation via `createEntity()`.
  */
-export class FarmData implements Entity {
-    farm_uuid: string;
-    name: string;
+export class FarmData implements Entity, ErrorMessageHandler {
+    farmUuid: string;
+    farmName: string;
     latitude: number;
     longitude: number;
 
@@ -36,8 +38,8 @@ export class FarmData implements Entity {
     public constructor();
     public constructor(obj?: FarmDataParams);
     public constructor(obj?: FarmDataParams){
-        this.farm_uuid = obj?.farm_uuid ?? '';
-        this.name = obj?.name ?? '';
+        this.farmUuid = obj?.farmUuid ?? '';
+        this.farmName = obj?.farmName ?? '';
         this.latitude = obj?.latitude ?? 0;
         this.longitude = obj?.longitude ?? 0;
     }
@@ -50,11 +52,27 @@ export class FarmData implements Entity {
      * @returns {object} Object containing the name, latitude, and longitude.
      */
     bodyForPostRequest(): {} {
+        if(this.farmName === null || this.farmName === ""){
+            throw new Error("Il nome della fattoria non può essere vuoto")
+        }
         return {
-                    "name": this.name,
+                    "farmName": this.farmName,
                     "latitude": this.latitude,
                     "longitude": this.longitude    
                 }
+    }
+
+    getErrorMessage(error: AxiosError): string {
+        if (error.response?.status === 404) {
+            return "Fattoria non trovata.";
+        } else if (error.response?.status === 400) {
+            return "Richiesta non valida.";
+        } else if (error.response?.status === 500) {
+            return "Errore del server. Riprova più tardi.";
+        } else if (error.message.includes("Network Error")) {
+            return "Errore di rete. Controlla la connessione.";
+        }
+        return "Si è verificato un errore imprevisto.";
     }
 
     /**
@@ -67,20 +85,25 @@ export class FarmData implements Entity {
      * @returns {Promise<Entity>} The created entity returned from the backend.
      * @throws {any} Throws if the POST request fails.
      */
-    async createEntity(): Promise<Entity> {
-        let response = await axios
-            .post(
-                `${import.meta.env.VITE_BACKEND_URL}/farms`, 
-                this.bodyForPostRequest(),
-                {
-                    headers: {
-                        'Authorization': `Bearer ${await getValidToken()}`
-                    },
+    async createEntity(): Promise<boolean> {
+        try{
+            let response = await axios
+                .post(
+                    `${import.meta.env.VITE_BACKEND_URL}/farms`, 
+                    this.bodyForPostRequest(),
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${await getValidToken()}`
+                        },
 
-                }
-            )
-        let data: FarmData = response.data
-        return data
+                    }
+                )
+            await successToast('Nuova fattoria creata!')
+            return true
+        } catch(error) {
+            await errorHandler(error as AxiosError, this);
+            return false
+        }
     }
 }
 
@@ -97,7 +120,7 @@ export class FarmData implements Entity {
 export async function getFarmList(): Promise<Array<FarmData>> {
     let response = await 
         axios.get(
-            `${import.meta.env.VITE_BACKEND_URL}/farms`,
+            `${import.meta.env.VITE_BACKEND_URL}/users/farms`,
             {
                 headers:{
                     'Authorization': `Bearer ${await getValidToken()}`

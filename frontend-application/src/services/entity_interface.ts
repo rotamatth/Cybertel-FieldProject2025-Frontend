@@ -18,5 +18,5 @@ export interface Entity {
      * @returns {Promise<Entity>} A promise that resolves with the created entity.
      * @throws {any} Throws if the backend request fails.
      */
-    createEntity(): Promise<Entity>;
+    createEntity(): Promise<boolean>;
 }

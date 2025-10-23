@@ -1,6 +1,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonText } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonText, IonProgressBar } from '@ionic/vue'
 import sensorIcon from '@/assets/sensor-icon.svg';
 import farmIcon from '@/assets/farm-icon.svg'
 
@@ -10,6 +10,10 @@ import NewSensorForm from '@/components/NewSensorForm.vue';
 
 import FormButton from '@/components/FormButton.vue';
 import { Entity } from '@/services/entity_interface';
+import { useRouter } from 'vue-router';
+import { toastController } from "@ionic/vue";
+import { FarmData } from '@/services/farm';
+import { SensorData } from '@/services/sensor';
 
 export default defineComponent({
   name: 'NewEntityPage',
@@ -23,7 +27,8 @@ export default defineComponent({
     NewSensorForm,
     FormButton,
     IonIcon,
-    IonText
+    IonText,
+    IonProgressBar
   },
 
   // Props allow the page to know *which type* of form to show
@@ -41,7 +46,7 @@ export default defineComponent({
         // This will hold the actual data object for the form
         // It must implement the Entity interface (i.e., have createEntity())
         formData: {} as Entity,
-
+        isValid: false,
         // Icons
         farmIcon: farmIcon,
         sensorIcon: sensorIcon
@@ -53,9 +58,21 @@ export default defineComponent({
       return this.type === 'farm' ? 'Nuova fattoria' : 'Nuovo sensore'
     }
   },
+  setup(props) {
+    const router = useRouter();
+
+    async function doRedirect() {
+      await router.replace({ path: '/home' });
+    }
+
+    return { doRedirect }
+  },
   methods: {
     async submitForm() {
-      this.formData.createEntity()
+      let result = await this.formData.createEntity();
+      if(result){
+        this.doRedirect()
+      }
     }
   }
 })
@@ -70,9 +87,9 @@ export default defineComponent({
             <IonIcon slot="icon-only" :src="type === 'farm'? farmIcon: sensorIcon"/>
         </h2>
         <!-- Conditionally render the appropriate form -->
-        <NewFarmForm v-if="type === 'farm'" @update:modelValue="formData = $event"/>
-        <NewSensorForm v-else @update:modelValue="formData = $event" />
-        <FormButton @click="submitForm" color="success"></FormButton>
+        <NewFarmForm v-if="type === 'farm'" @update:modelValue="formData = $event" @validity-changed="isValid = $event" />
+        <NewSensorForm v-else @update:modelValue="formData = $event" @validity-changed="isValid = $event" />
+        <FormButton @click="submitForm" color="success" :disabled="!isValid"></FormButton>
         <IonText v-if="type === 'sensor'">
             * Per creare un sensore è necessario avere una fattoria a cui connetterlo!
         </IonText>

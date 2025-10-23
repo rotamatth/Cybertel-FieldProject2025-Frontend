@@ -17,18 +17,21 @@ export default defineComponent({
     },
     onClick: {
       type: Function as PropType<() => void>,
-    //   required: true
     },
     color: {
-        type: String,
-        default: 'primary'
+      type: String,
+      default: 'primary'
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
     }
   }
 })
 </script>
 
 <template>
-  <IonButton expand="block" :color="color" @click="onClick">
+  <IonButton :disabled="disabled" expand="block" :color="color" @click="onClick">
     <IonIcon aria-hidden="true" :icon="icon" slot="start" />
     {{ label }}
   </IonButton>

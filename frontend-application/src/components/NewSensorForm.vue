@@ -21,6 +21,7 @@ import { getFarmList, FarmData } from '@/services/farm'
 import FormButton from './FormButton.vue'
 import { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } from '@capacitor/barcode-scanner'
 import { qrCodeOutline } from 'ionicons/icons'
+import { SensorData } from '@/services/sensor'
 
 export default defineComponent({
   name: 'NewSensorForm',
@@ -57,23 +58,46 @@ export default defineComponent({
     this.presentingElement = (this.$refs.page as any).$el;
   },
   methods: {
-    saveSensor() {
-      console.log('Saving sensor...')
+    onFieldChange() {
+      // Force update model value
+      this.$emit('update:modelValue', new SensorData({
+        name: this.name,
+        farm_uuid: this.selectedFarm,
+        sensor_serial_number: this.scannerResult
+      }));
+
+      // Revalidate
+      const valid =
+        this.name.trim() !== '' &&
+        this.scannerResult.trim() !== '' &&
+        this.selectedFarm.trim() !== '';
+
+      this.$emit('validity-changed', valid);
     },
     async scanQrCode() {
       const result = await CapacitorBarcodeScanner.scanBarcode({
         hint: CapacitorBarcodeScannerTypeHint.ALL
       });
       this.scannerResult = result.ScanResult;
+      this.onFieldChange(); 
     },
-  },
-  watch: {
-    name() {
-      this.$emit('update:modelValue', { name: this.name, farm_uuid: this.selectedFarm })
+    validate(event: any) {
+      const inputEl = event.target as HTMLIonInputElement;
+      const value = (event.target.value || '').trim();
+
+      inputEl.classList.remove('ion-valid', 'ion-invalid');
+
+      if (value === '') {
+        inputEl.classList.add('ion-invalid');
+      } else {
+        inputEl.classList.add('ion-valid');
+      }
+      this.onFieldChange()
     },
-    selectedFarm() {
-      this.$emit('update:modelValue', { name: this.name, farm_uuid: this.selectedFarm })
-    }
+    markTouched(event: any) {
+      const inputEl = event.target as HTMLIonInputElement;
+      inputEl.classList.add('ion-touched');
+    },
   }
 })
 </script>
@@ -81,23 +105,38 @@ export default defineComponent({
 <template>
 <IonInput
   label-placement="floating"
-  fill="outline"
   label="Nome del sensore"
   :clear-input="true"
   v-model="name"
+  helper-text="Inserisci il nome per il sensore"
+  error-text="Devi inserire un nome per il sensore"
+  @ionInput="validate"
+  @ionBlur="markTouched"
 />
-<IonSelect aria-label="Farm" interface="popover" placeholder="Seleziona una fattoria" v-model="selectedFarm">
+<IonSelect 
+  :disabled="farms.length === 0" 
+  aria-label="Farm" 
+  interface="popover" 
+  placeholder="Seleziona una fattoria" 
+  v-model="selectedFarm" 
+  @ionChange="validate"
+  >
   <div slot="label">Assegna a una fattoria <IonText color="danger">*</IonText></div>
   <br/>
-  <IonSelectOption v-for="farm in farms" :key="farm.farm_uuid" :value="farm.farm_uuid">
-    {{ farm.name }}
+  <IonSelectOption v-for="farm in farms" :key="farm.farmUuid" :value="farm.farmUuid">
+    {{ farm.farmName }}
   </IonSelectOption>
 </IonSelect>
 <IonInput 
-  :value="scannerResult"
+  v-model="scannerResult"
   label="Numero Seriale"
   labelPlacement="stacked"
-  placeholder="Inserisci o scannerizza un numero seriale">
+  helper-text="Inserisci o scannerizza un numero seriale"
+  error-text="Il numero seriale non può essere vuoto"
+  :clear-input="true"
+  @ionInput="validate"
+  @ionBlur="markTouched"
+  >
   <IonButton aria-label="QR_Code_Scan" slot="end" @click="scanQrCode">
     <IonIcon slot="icon-only" :icon="qrCodeOutline"></IonIcon>
   </IonButton>

@@ -8,10 +8,12 @@
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonPage } from '@ionic/vue';
+import { IonContent, IonPage, toastController } from '@ionic/vue';
 import Map from '../components/Map.vue';
 import Navbar from '../components/Navbar.vue';
 import { PinPointInfo } from '@/components/PinPoint.vue';
+import { onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 
 const points: PinPointInfo[] = [
   new PinPointInfo('1', 'success', 'Sensor Roma', new Date(), 41.9028, 12.4964),
