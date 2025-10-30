@@ -45,17 +45,17 @@ export default defineComponent({
         ),
         datasets: [
             {
-            label: props.measurementType,
-            backgroundColor: '#f87979',
-            borderColor: '#f87979',
-            data: props.measureData.map(m => m.value)
+                label: props.measurementType,
+                backgroundColor: '#f87979',
+                borderColor: '#f87979',
+                data: props.measureData.map(m => m.value)
             }
         ]
         }));
 
         const chartOptions = {
-        responsive: true,
-        maintainAspectRatio: false
+            responsive: true,
+            maintainAspectRatio: false
         };
 
         return { chartData, chartOptions };
