@@ -5,7 +5,7 @@ import { errorHandler, ErrorMessageHandler } from "./errors";
 import { successToast } from "./toast";
 
 /**
- * Optional parameters for constructing a FarmData object.
+ * Optional parameters for constructing a SensorData object.
  * All fields are optional to allow flexible initialization.
  */
 interface SensorDataParams {
@@ -28,9 +28,9 @@ export class SensorData implements Entity, ErrorMessageHandler{
     name: string;
 
     /**
-     * Constructs a new FarmData instance.
+     * Constructs a new Sensor data instance.
      * 
-     * @param {SensorDataParams} [obj] Optional parameters to initialize the farm data.
+     * @param {SensorDataParams} [obj] Optional parameters to initialize the sensor data.
      */
     public constructor();
     public constructor(obj?: SensorDataParams);
