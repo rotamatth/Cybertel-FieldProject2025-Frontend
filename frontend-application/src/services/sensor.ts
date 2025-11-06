@@ -111,3 +111,21 @@ export class SensorData implements Entity, ErrorMessageHandler{
         }
     }
 }
+
+export async function getAllSensorsByFarmUuid(farm_uuid: String): Promise<SensorData[]>{
+    try {
+        let response = await
+            axios.get(
+                `${import.meta.env.VITE_BACKEND_URL}/${farm_uuid}`,
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                }
+            )
+        let sensorData: SensorData[] = response.data
+        return sensorData
+    } catch (error) {
+        return []
+    }
+}

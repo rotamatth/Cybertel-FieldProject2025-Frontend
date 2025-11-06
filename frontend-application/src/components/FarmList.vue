@@ -52,6 +52,21 @@ export default defineComponent({
         this.farms = await getFarmList();
         this.farms_loaded = true
     },
+    methods: {
+        goToDashboard(farm: FarmData) {
+            this.$router.push({
+                name: 'FarmDashboard',
+                params: {
+                    farm_uuid: farm.farmUuid.toString()
+                },
+                query: {
+                    farmName: farm.farmName,
+                    latitude: farm.latitude.toString(),
+                    longitude: farm.longitude.toString()
+                }
+            });
+        }
+    }
 })
 </script>
 
@@ -64,7 +79,12 @@ export default defineComponent({
     </IonListHeader>
     <div v-if="farms_loaded">
         <IonItemSliding v-if="farms.length !== 0" v-for="farm in farms">
-            <IonItem button :detail="true" :detailIcon="caretForwardOutline">
+            <IonItem 
+                button 
+                :detail="true" 
+                :detailIcon="caretForwardOutline" 
+                @click="goToDashboard(farm)"
+            >
                 <IonLabel>
                     <h2>{{ farm.farmName }}</h2>
                     <p>
