@@ -134,22 +134,3 @@ export async function getFarmList(): Promise<Array<FarmData>> {
         return []
     }
 }
-
-// export async function getSingleFarmData(farm_uuid: String): Promise<FarmData | null> {
-//     try {
-//         let response = await
-//             axios.get(
-//                 `${import.meta.env.VITE_BACKEND_URL}`,
-//                 {
-//                     headers:{
-//                         'Authorization': `Bearer ${await getValidToken()}`
-//                     }
-//                 }
-//             )
-//         let farmData: FarmData = response.data
-//         return farmData
-//     } catch (error) {
-//         developmentLogs(error as AxiosError)
-//         return null
-//     } 
-// }
