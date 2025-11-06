@@ -2,6 +2,7 @@
 import {computed, defineComponent} from 'vue'
 import { IonIcon, IonLabel, IonItem, IonNote, IonText } from '@ionic/vue';
 import { warningOutline, checkmarkOutline, alertCircleOutline, chevronForwardOutline } from 'ionicons/icons';
+import SeverityIcon from './SeverityIcon.vue';
 
 export default defineComponent({
     name: 'Notification',
@@ -10,7 +11,8 @@ export default defineComponent({
         IonLabel,
         IonItem,
         IonNote,
-        IonText
+        IonText,
+        SeverityIcon
     },
     data() {
         return {
@@ -59,17 +61,7 @@ export default defineComponent({
 
 <template>
 <IonItem button>
-    <IonIcon 
-        :color="severity" 
-        aria-hidden="true" 
-        :icon="
-            severity === 'success'
-            ? checkmarkOutline
-                : severity === 'warning'
-                    ? alertOutline
-                    : warningOutline " 
-        slot="start">
-    </IonIcon>
+    <SeverityIcon :severity="severity" slot="start"></SeverityIcon>
     <IonLabel>
         <strong>{{ title }}</strong>
         <IonText>{{ sensorName }}</IonText><br />

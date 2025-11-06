@@ -15,6 +15,8 @@ interface SensorDataParams {
     farm_uuid?: string;
     /** Name of the sensor */
     name?: string;
+    /** Last worrying severity */
+    severity?: string;
 }
 
 /**
@@ -26,6 +28,7 @@ export class SensorData implements Entity, ErrorMessageHandler{
     sensor_serial_number: string;
     farm_uuid: string;
     name: string;
+    severity?: string;
 
     /**
      * Constructs a new Sensor data instance.
@@ -38,6 +41,7 @@ export class SensorData implements Entity, ErrorMessageHandler{
         this.sensor_serial_number = obj?.sensor_serial_number ?? '';
         this.farm_uuid = obj?.farm_uuid ?? '';
         this.name = obj?.name ?? '';
+        this.severity = obj?.severity;
     }
 
     /**

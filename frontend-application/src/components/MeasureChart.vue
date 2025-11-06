@@ -1,5 +1,5 @@
 <script lang="ts">
-import { MeasureData } from '@/services/measure';
+import { MeasureData, MeasureType } from '@/services/measure';
 import { defineComponent, PropType, computed  } from 'vue';
 import {
   Chart as ChartJS,
@@ -34,7 +34,7 @@ export default defineComponent({
             default: () => []
         },
         measurementType: {
-            type: String,
+            type: String as PropType<MeasureType>,
             required: true
         },
     },

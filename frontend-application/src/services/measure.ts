@@ -1,7 +1,7 @@
 import axios from "axios";
 import { getValidToken } from "./auth";
 
-type MeasureType = "Umidità" | "Temperatura" | "Azoto" | "Potassio" | "Fosforo" | "Salinità" | "Conducibilità"
+export type MeasureType = "Umidità" | "Temperatura" | "Azoto" | "Potassio" | "Fosforo" | "Salinità" | "Conducibilità"
 
 interface MeasureDataParams {
     serial_number?: string;
