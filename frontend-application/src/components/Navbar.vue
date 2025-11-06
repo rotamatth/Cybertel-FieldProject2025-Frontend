@@ -54,11 +54,7 @@ export default defineComponent({
             <IonButton aria-label="Home" href="/farm_list" router-direction="forward">
                 <IonIcon slot="icon-only" :src="farmIcon"></IonIcon>
             </IonButton>
-            <NotificationList :notifications="[
-                {title: 'Tutto ok', severity: 'success', content:'Notifica non grave', sensorName:'Sensore Albero di Mele'},
-                {title: 'Meh', severity: 'warning', content:'Notifica non troppo grave', sensorName:'Sensore Albero di Pere'},
-                {title: 'SONO GUAI', severity: 'danger', content:'Notifica GRAVE', sensorName:'Sensore Lattuga'}
-            ]"></NotificationList>
+            <NotificationList></NotificationList>
             <IonButton aria-label="Profile" href="/me" router-direction="forward">
                 <IonIcon slot="icon-only" :icon="personOutline"></IonIcon>
             </IonButton>

@@ -1,9 +1,9 @@
 <script lang="ts">
-import { defineComponent, PropType } from 'vue'
+import { defineComponent } from 'vue'
 import { IonButton, IonIcon, IonPopover, IonContent, IonList, IonListHeader, IonLabel, IonItem, IonBadge } from '@ionic/vue';
 import { notificationsOutline, warningOutline } from 'ionicons/icons';
 import Notification from './Notification.vue';
-import { NotificationData } from '@/services/notifications';
+import { getAllNotificationsToBeRead, NotificationData } from '@/services/notifications';
 
 
 export default defineComponent({
@@ -23,14 +23,8 @@ export default defineComponent({
     data() {
         return {
             notificationsOutline: notificationsOutline,
-            warningOutline: warningOutline
-        }
-    },
-    props: {
-        notifications: {
-            type: Array as PropType<NotificationData[]>,
-            required: true,
-            default: () => []
+            warningOutline: warningOutline,
+            notifications: [] as NotificationData[],
         }
     },
     computed: {
@@ -42,6 +36,9 @@ export default defineComponent({
             mappedNotifications.sort((a, b) => b - a)
             return severities[mappedNotifications[0]]
         }
+    },
+    async mounted() {
+        this.notifications = await getAllNotificationsToBeRead();
     }
 })
 </script>
@@ -59,7 +56,14 @@ export default defineComponent({
             <IonLabel>Notifiche</IonLabel>
             <IonButton>Vedi tutte</IonButton>
         </IonListHeader>
-        <Notification v-for="(notification, index) in notifications" :title="notification.title" :content="notification.content" :severity="notification.severity" :sensor-name="notification.sensorName"></Notification>
+        <Notification 
+            v-for="(notification, index) in notifications.slice(0, 5)" 
+            :title="notification.title" 
+            :content="notification.content" 
+            :severity="notification.severity" 
+            :sensor-name="notification.sensorName"
+            :timestamp="notification.timestamp"
+        />
     </IonList>
     <IonContent v-else class="ion-padding">
         <IonLabel>
