@@ -100,32 +100,33 @@ export default defineComponent({
         </IonLabel>
     </IonItem>
 </IonList>
-<IonSelect 
-  :disabled="sensorData.length === 0" 
-  aria-label="Farm" 
-  interface="popover" 
-  placeholder="Seleziona un sensore" 
-  v-model="selectedSensor" 
-  >
-  <div slot="label">Grafici per il sensore: </div>
-  <br/>
-  <IonSelectOption v-for="sensor in sensorData" :key="sensor.serialNumber" :value="sensor.serialNumber">
-    {{ sensor.name }}
-  </IonSelectOption>
-</IonSelect>
-<div v-if="selectedSensor" class="chart-section">
-  <div class="chart-wrapper">
-    <MeasureChart 
-      v-if="allMeasures[selectedMeasureType].length"
-      :measureData="allMeasures[selectedMeasureType]"
-      :measurementType="selectedMeasureType"
-    />
-    <p v-else>
-      Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
-    </p>
-  </div>
-  <ChartSelector @selectType="handleMeasureTypeSelect"/>
+<div class="chart-data-wrapper">
+    <IonSelect 
+        :disabled="sensorData.length === 0" 
+        aria-label="Farm" 
+        interface="popover" 
+        placeholder="Seleziona un sensore" 
+        v-model="selectedSensor" 
+        >
+        <div slot="label">Grafici per il sensore: </div>
+        <br/>
+        <IonSelectOption v-for="sensor in sensorData" :key="sensor.serialNumber" :value="sensor.serialNumber">
+            {{ sensor.name }}
+        </IonSelectOption>
+    </IonSelect>
+    <div v-if="selectedSensor">
+        <MeasureChart 
+            v-if="allMeasures[selectedMeasureType].length"
+            :measureData="allMeasures[selectedMeasureType]"
+            :measurementType="selectedMeasureType"
+        />
+        <p v-else>
+            Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
+        </p>
+        <ChartSelector @selectType="handleMeasureTypeSelect"/>
+    </div>
 </div>
+
 </template>
 
 <style scoped>
@@ -134,17 +135,13 @@ export default defineComponent({
   padding-bottom: 6rem;
 }
 
-.chart-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 1.5rem;
-  text-align: center;
-}
-
-.chart-wrapper p {
-  text-align: center;
-  font-size: 1.1rem;
-  color: #666;
+.chart-data-wrapper {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  padding: 1rem;
 }
 </style>
