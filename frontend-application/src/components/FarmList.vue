@@ -1,5 +1,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
+import { Router, useRouter } from 'vue-router';
 import { 
     IonList, 
     IonListHeader, 
@@ -48,23 +49,25 @@ export default defineComponent({
             farms_loaded: false
         }
     },
+    setup() {
+        const router = useRouter();
+        return { router };
+    },
     async mounted() {
         this.farms = await getFarmList();
         this.farms_loaded = true
     },
     methods: {
         goToDashboard(farm: FarmData) {
-            this.$router.push({
+            this.router.push({
                 name: 'FarmDashboard',
-                params: {
-                    farm_uuid: farm.farmUuid.toString()
-                },
+                params: { farm_uuid: farm.farmUuid },
                 query: {
                     farmName: farm.farmName,
-                    latitude: farm.latitude.toString(),
-                    longitude: farm.longitude.toString()
+                    latitude: farm.latitude,
+                    longitude: farm.longitude
                 }
-            });
+            })
         }
     }
 })

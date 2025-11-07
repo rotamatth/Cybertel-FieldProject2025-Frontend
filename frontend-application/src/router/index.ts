@@ -39,6 +39,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/farm_dashboard/:farm_uuid',
+    name: 'FarmDashboard',
     component: FarmDashboard,
     props: true
   }

@@ -74,8 +74,6 @@ export async function getAllNotificationsToBeRead(): Promise<NotificationData[]>
                     }
                 })
 
-        console.log("API raw response:", response.data);
-
         const notifications: NotificationData[] = response.data.map((n: any) => {
             return new NotificationData(
                 n.severity.toLowerCase(),

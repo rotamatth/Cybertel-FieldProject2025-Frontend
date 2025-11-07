@@ -54,7 +54,7 @@ export default defineComponent({
     },
     mounted() {
         if (this.sensorData.length > 0) {
-            this.selectedSensor = this.sensorData[0].sensor_serial_number;
+            this.selectedSensor = this.sensorData[0].serialNumber;
         }
     },
     watch: {
@@ -80,17 +80,23 @@ export default defineComponent({
 </script>
 
 <template>
+<h1>{{ farmName }}</h1>
 <IonList>
     <IonListHeader>
         <IonLabel>
-            <h1>{{ farmName }}</h1>
+            <h1>Sensori collegati alla fattoria</h1>
         </IonLabel>
     </IonListHeader>
-    <IonItem v-for="sensor in sensorData">
+    <IonItem 
+        v-for="sensor in sensorData"
+        :key="sensor.serialNumber"
+        button
+        @click="selectedSensor = sensor.serialNumber" 
+        :color="selectedSensor === sensor.serialNumber ? 'light' : ''"
+        >
+        <SeverityIcon :severity="sensor.severity" slot="start"/>
         <IonLabel>
-            <h2>{{ sensor.name }}</h2>
-            <span> {{ sensor.sensor_serial_number }} </span>
-            <SeverityIcon :severity="sensor.severity" slot="end"/>
+            <span><strong>{{ sensor.name }}</strong>, numero seriale: {{ sensor.serialNumber }} </span>
         </IonLabel>
     </IonItem>
 </IonList>
@@ -98,27 +104,47 @@ export default defineComponent({
   :disabled="sensorData.length === 0" 
   aria-label="Farm" 
   interface="popover" 
-  placeholder="Seleziona una fattoria" 
+  placeholder="Seleziona un sensore" 
   v-model="selectedSensor" 
   >
-  <div slot="label">Visualizza grafici del sensore: </div>
+  <div slot="label">Grafici per il sensore: </div>
   <br/>
-  <IonSelectOption v-for="sensor in sensorData" :key="sensor.sensor_serial_number" :value="sensor.sensor_serial_number">
+  <IonSelectOption v-for="sensor in sensorData" :key="sensor.serialNumber" :value="sensor.serialNumber">
     {{ sensor.name }}
   </IonSelectOption>
 </IonSelect>
-<div v-if="selectedSensor">
-    <ChartSelector @selectType="handleMeasureTypeSelect"/>
+<div v-if="selectedSensor" class="chart-section">
+  <div class="chart-wrapper">
     <MeasureChart 
-        v-if="allMeasures[selectedMeasureType].length"
-        :measureData="allMeasures[selectedMeasureType]"
-        :measurementType="selectedMeasureType"
+      v-if="allMeasures[selectedMeasureType].length"
+      :measureData="allMeasures[selectedMeasureType]"
+      :measurementType="selectedMeasureType"
     />
-    <p v-else style="text-align:center; margin-top:1em;">
-        Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
+    <p v-else>
+      Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
     </p>
+  </div>
+  <ChartSelector @selectType="handleMeasureTypeSelect"/>
 </div>
 </template>
 
-<style>
+<style scoped>
+.chart-section {
+  position: relative;
+  padding-bottom: 6rem;
+}
+
+.chart-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.chart-wrapper p {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #666;
+}
 </style>

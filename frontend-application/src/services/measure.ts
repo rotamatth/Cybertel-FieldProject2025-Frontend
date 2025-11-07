@@ -4,19 +4,19 @@ import { getValidToken } from "./auth";
 export type MeasureType = "Umidità" | "Temperatura" | "Azoto" | "Potassio" | "Fosforo" | "Salinità" | "Conducibilità"
 
 interface MeasureDataParams {
-    serial_number?: string;
-    measurement_type?: MeasureType | '';
+    serialNumber?: string;
+    measurementType?: MeasureType | '';
     value?: number;
     unit?: string;
-    local_date_time?: Date;
+    recordedAt?: Date;
 }
 
 export class MeasureData implements MeasureDataParams {
-    serial_number: string;
-    measurement_type: MeasureType | '';
+    serialNumber: string;
+    measurementType: MeasureType | '';
     value: number;
     unit: string;
-    local_date_time: Date;
+    recordedAt: Date;
 
     /**
      * Constructs a new MeasureData instance.
@@ -26,19 +26,19 @@ export class MeasureData implements MeasureDataParams {
     public constructor();
     public constructor(obj?: MeasureDataParams);
     public constructor(obj?: MeasureDataParams){
-        this.serial_number = obj?.serial_number ?? '';
-        this.measurement_type = obj?.measurement_type ?? '';
+        this.serialNumber = obj?.serialNumber ?? '';
+        this.measurementType = obj?.measurementType ?? '';
         this.unit = obj?.unit ?? '';
         this.value = obj?.value ?? 0;
-        this.local_date_time = obj?.local_date_time ?? new Date();
+        this.recordedAt = obj?.recordedAt ?? new Date();
     }
 }
 
-export async function getAllMeasuresPerSensor(serial_number: string): Promise<Record<MeasureType, MeasureData[]>>{
+export async function getAllMeasuresPerSensor(serialNumber: string): Promise<Record<MeasureType, MeasureData[]>>{
     try{
         let response = await 
         axios.get(
-            `${import.meta.env.VITE_BACKEND_URL}/measures/sensors/${serial_number}/all_measurements`,
+            `${import.meta.env.VITE_BACKEND_URL}/measures/sensors/${serialNumber}/all_measurements`,
             {
                 headers:{
                     'Authorization': `Bearer ${await getValidToken()}`
@@ -72,10 +72,12 @@ export function orderMeasuresPerType(measures: MeasureData[]): Record<MeasureTyp
     };
 
     for (const measure of measures) {
-        if (measure.measurement_type && finalData[measure.measurement_type]) {
-            finalData[measure.measurement_type].push(measure);
+        if (measure.measurementType && finalData[measure.measurementType]) {
+            finalData[measure.measurementType].push(measure);
         }
     }
 
+    console.log(measures);
+    console.log(finalData);
     return finalData;
 }

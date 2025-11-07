@@ -1,13 +1,18 @@
 <script lang="ts">
 import FarmData from '@/components/FarmData.vue';
 import { getAllSensorsByFarmUuid, SensorData } from '@/services/sensor';
+import { IonPage, IonContent } from '@ionic/vue';
+import Navbar from '@/components/Navbar.vue';
 import { defineComponent } from 'vue';
 import { useRoute } from 'vue-router';
 
 export default defineComponent({
     name: 'FarmDashboard',
     components: {
-        FarmData
+        FarmData,
+        Navbar,
+        IonPage,
+        IonContent
     },
     props: {
         farm_uuid: {
@@ -36,12 +41,17 @@ export default defineComponent({
 </script>
 
 <template>
-<FarmData
-    :farm-name="farmName"
-    :latitude="latitude"
-    :longitude="longitude",
-    :sensor-data="sensorData"
-></FarmData>
+    <IonPage>
+        <Navbar></Navbar>
+        <IonContent class="ion-padding">
+            <FarmData
+                :farm-name="farmName"
+                :latitude="latitude"
+                :longitude="longitude",
+                :sensor-data="sensorData"
+            ></FarmData>
+        </IonContent>
+    </IonPage>
 </template>
 
 <style>

@@ -10,13 +10,18 @@ import { successToast } from "./toast";
  */
 interface SensorDataParams {
     /** Unique identifier of the sensor */
-    sensor_serial_number?: string;
+    serialNumber?: string;
     /** Unique identifier of the farm */
     farm_uuid?: string;
     /** Name of the sensor */
     name?: string;
     /** Last worrying severity */
     severity?: string;
+    model?: string;
+    active?: boolean;
+    latitude?: number;
+    longitude?: number;
+    createdAt?: Date;
 }
 
 /**
@@ -25,8 +30,13 @@ interface SensorDataParams {
  * @implements Entity interface, allowing creation via `createEntity()`.
  */
 export class SensorData implements Entity, ErrorMessageHandler{
-    sensor_serial_number: string;
+    serialNumber: string;
     farm_uuid: string;
+    model: string;
+    active: boolean;
+    latitude: number;
+    longitude: number;
+    createdAt: Date;
     name: string;
     severity?: string;
 
@@ -38,10 +48,15 @@ export class SensorData implements Entity, ErrorMessageHandler{
     public constructor();
     public constructor(obj?: SensorDataParams);
     public constructor(obj?: SensorDataParams){
-        this.sensor_serial_number = obj?.sensor_serial_number ?? '';
+        this.serialNumber = obj?.serialNumber ?? '';
         this.farm_uuid = obj?.farm_uuid ?? '';
         this.name = obj?.name ?? '';
-        this.severity = obj?.severity;
+        this.severity = obj?.severity ?? 'success';
+        this.model = obj?.model ?? '';
+        this.active = obj?.active ?? false;
+        this.latitude = obj?.latitude ?? 0;
+        this.longitude = obj?.longitude ?? 0;
+        this.createdAt = obj?.createdAt ?? new Date();
     }
 
     /**
@@ -54,14 +69,14 @@ export class SensorData implements Entity, ErrorMessageHandler{
         if(
             this.name === null || 
             this.name === "" || 
-            this.sensor_serial_number === null || 
-            this.sensor_serial_number === ""
+            this.serialNumber === null || 
+            this.serialNumber === ""
         ){
             throw new Error("Aggiungi un nome al sensore")
         }
         return {
                     "sensorName": this.name, 
-                    "serialNumber": this.sensor_serial_number
+                    "serialNumber": this.serialNumber
                 }
     }
 
@@ -116,14 +131,28 @@ export async function getAllSensorsByFarmUuid(farm_uuid: String): Promise<Sensor
     try {
         let response = await
             axios.get(
-                `${import.meta.env.VITE_BACKEND_URL}/${farm_uuid}`,
+                `${import.meta.env.VITE_BACKEND_URL}/sensors/farms/${farm_uuid}`,
                 {
                     headers:{
                         'Authorization': `Bearer ${await getValidToken()}`
                     }
                 }
             )
-        let sensorData: SensorData[] = response.data
+        
+        let sensorData: SensorData[] = response.data.map((s: any) => {
+            return new SensorData({
+                serialNumber: s.serialNumber,
+                name: s.name,
+                severity: s.severity?.toLowerCase(),
+                model: s.model,
+                active: s.active,
+                latitude: s.latitude,
+                longitude: s.longitude,
+                createdAt: new Date(s.createdAt)
+            });
+        });
+
+        console.log("API raw response:", sensorData);
         return sensorData
     } catch (error) {
         return []
