@@ -53,6 +53,3 @@ export default defineComponent({
         </IonContent>
     </IonPage>
 </template>
-
-<style>
-</style>

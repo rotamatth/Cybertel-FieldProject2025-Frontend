@@ -43,11 +43,61 @@ export default defineComponent({
       required: true
     }
   },
-  setup(props) {
-    const selectedRange = ref<'1h' | '1d' | '1w' | '1m' | '1y'>('1d');
-    const MAX_POINTS = 1000;
+  data(){
+    return {
+      selectedRange: '1d' as '1h' | '1d' | '1w' | '1m' | '1y',
+      MAX_POINTS: 1000,
+    };
+  },
+  computed: {
+    filteredData() {
+      if (this.measureData.length === 0) return [];
 
-    const getTimeRangeMillis = (key: string) => {
+      const sortedData = [...this.measureData].sort(
+        (a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
+      );
+
+      const last: MeasureData = sortedData[sortedData.length - 1];
+      const endTime = new Date(last.recordedAt).getTime();
+      const startTime = endTime - this.getTimeRangeMillis(this.selectedRange);
+
+      console.log("startTime:", new Date(startTime).toLocaleString());
+      console.log("endTime:", new Date(endTime).toLocaleString());
+
+      const slice = sortedData.filter((m: MeasureData) => {
+        const time = new Date(m.recordedAt).getTime();
+        return time >= startTime && time <= endTime;
+      });
+
+      if (slice.length > this.MAX_POINTS) {
+        const step = Math.ceil(slice.length / this.MAX_POINTS);
+        return slice.filter((_, i) => i % step === 0);
+      }
+
+      return slice;
+    },
+
+    chartData() {
+      return {
+        labels: this.filteredData.map(m =>
+          m.recordedAt ? new Date(m.recordedAt).toLocaleString() : ''
+        ),
+        datasets: [
+          {
+            label: this.measurementType,
+            backgroundColor: '#4CAF50',
+            borderColor: '#388E3C',
+            tension: 0.3,
+            fill: false,
+            data: this.filteredData.map(m => m.value)
+          }
+        ]
+      };
+    }
+  },
+
+  methods: {
+    getTimeRangeMillis(key: string) {
       const hour = 60 * 60 * 1000;
       switch (key) {
         case '1h': return hour;
@@ -57,42 +107,10 @@ export default defineComponent({
         case '1y': return 365 * 24 * hour;
         default: return 24 * hour;
       }
-    };
+    }
+  },
 
-    const filteredData = computed(() => {
-      if (props.measureData.length === 0) return [];
-
-      const endTime = new Date(props.measureData[props.measureData.length - 1].recordedAt).getTime();
-      const startTime = endTime - getTimeRangeMillis(selectedRange.value);
-
-      const slice = props.measureData.filter(
-        m => new Date(m.recordedAt).getTime() >= startTime
-      );
-
-      // Downsample for performance
-      if (slice.length > MAX_POINTS) {
-        const step = Math.ceil(slice.length / MAX_POINTS);
-        return slice.filter((_, i) => i % step === 0);
-      }
-      return slice;
-    });
-
-    const chartData = computed(() => ({
-      labels: filteredData.value.map(m =>
-        m.recordedAt ? new Date(m.recordedAt).toLocaleString() : ''
-      ),
-      datasets: [
-        {
-          label: props.measurementType,
-          backgroundColor: '#4CAF50',
-          borderColor: '#388E3C',
-          tension: 0.3,
-          fill: false,
-          data: filteredData.value.map(m => m.value)
-        }
-      ]
-    }));
-
+  setup() {
     const chartOptions:
       _DeepPartialObject<
         CoreChartOptions<'line'> &
@@ -114,7 +132,7 @@ export default defineComponent({
         }
       };
 
-    return { chartData, chartOptions, selectedRange };
+    return { chartOptions };
   }
 });
 </script>
@@ -138,7 +156,7 @@ export default defineComponent({
       </button>
     </div>
     <div class="chart-wrapper">
-      <Line :data="chartData" :options="chartOptions" />
+      <Line :key="selectedRange" :data="chartData" :options="chartOptions" />
     </div>
   </div>
 </template>

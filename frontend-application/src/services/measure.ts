@@ -1,7 +1,7 @@
 import axios from "axios";
 import { getValidToken } from "./auth";
 
-export type MeasureType = "Umidità" | "Temperatura" | "Azoto" | "Potassio" | "Fosforo" | "Salinità" | "Conducibilità"
+export type MeasureType = "Umidità" | "Temperatura" | "Azoto" | "Potassio" | "Fosforo" | "Salinità" | "Conducibilità" | "Ph"
 
 interface MeasureDataParams {
     serialNumber?: string;
@@ -55,7 +55,8 @@ export async function getAllMeasuresPerSensor(serialNumber: string): Promise<Rec
             "Potassio": [],
             "Fosforo": [],
             "Salinità": [],
-            "Conducibilità": []
+            "Conducibilità": [],
+            "Ph": []
         };
     }
 }
@@ -68,7 +69,8 @@ export function orderMeasuresPerType(measures: MeasureData[]): Record<MeasureTyp
         "Potassio": [],
         "Fosforo": [],
         "Salinità": [],
-        "Conducibilità": []
+        "Conducibilità": [],
+        "Ph": []
     };
 
     for (const measure of measures) {

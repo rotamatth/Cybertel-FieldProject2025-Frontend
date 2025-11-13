@@ -6,7 +6,9 @@ import {
     IonItem,
     IonLabel,
     IonSelect,
-    IonSelectOption
+    IonSelectOption,
+    IonSpinner,
+    IonContent
 } from '@ionic/vue'; 
 import { SensorData } from '@/services/sensor';
 import SeverityIcon from './SeverityIcon.vue';
@@ -25,7 +27,9 @@ export default defineComponent({
         IonSelectOption,
         SeverityIcon,
         ChartSelector,
-        MeasureChart
+        MeasureChart,
+        IonSpinner,
+        IonContent
     },
     props: {
         farmName: {
@@ -47,9 +51,11 @@ export default defineComponent({
                 "Potassio": [],
                 "Fosforo": [],
                 "Salinità": [],
-                "Conducibilità": []
+                "Conducibilità": [],
+                "Ph": []
             } as Record<MeasureType, MeasureData[]>,
-            selectedMeasureType: 'Temperatura' as MeasureType
+            selectedMeasureType: 'Temperatura' as MeasureType,
+            measurementsLoaded: false
         }
     },
     mounted() {
@@ -60,12 +66,14 @@ export default defineComponent({
     watch: {
         async selectedSensor(newSensor) {
             if (!newSensor) return;
+            this.measurementsLoaded = false;
             this.allMeasures = await getAllMeasuresPerSensor(newSensor);
+            this.measurementsLoaded = true;
         },
         sensorData: {
             handler(newSensors) {
                 if (newSensors.length > 0 && !this.selectedSensor) {
-                this.selectedSensor = newSensors[0].sensor_serial_number;
+                    this.selectedSensor = newSensors[0].sensor_serial_number;
                 }
             },
             immediate: true
@@ -80,68 +88,75 @@ export default defineComponent({
 </script>
 
 <template>
-<h1>{{ farmName }}</h1>
-<IonList>
-    <IonListHeader>
-        <IonLabel>
-            <h1>Sensori collegati alla fattoria</h1>
-        </IonLabel>
-    </IonListHeader>
-    <IonItem 
-        v-for="sensor in sensorData"
-        :key="sensor.serialNumber"
-        button
-        @click="selectedSensor = sensor.serialNumber" 
-        :color="selectedSensor === sensor.serialNumber ? 'light' : ''"
-        >
-        <SeverityIcon :severity="sensor.severity" slot="start"/>
-        <IonLabel>
-            <span><strong>{{ sensor.name }}</strong>, numero seriale: {{ sensor.serialNumber }} </span>
-        </IonLabel>
-    </IonItem>
-</IonList>
-<div class="chart-data-wrapper">
-    <IonSelect 
-        :disabled="sensorData.length === 0" 
-        aria-label="Farm" 
-        interface="popover" 
-        placeholder="Seleziona un sensore" 
-        v-model="selectedSensor" 
-        >
-        <div slot="label">Grafici per il sensore: </div>
-        <br/>
-        <IonSelectOption v-for="sensor in sensorData" :key="sensor.serialNumber" :value="sensor.serialNumber">
-            {{ sensor.name }}
-        </IonSelectOption>
-    </IonSelect>
-    <div v-if="selectedSensor">
-        <MeasureChart 
-            v-if="allMeasures[selectedMeasureType].length"
-            :measureData="allMeasures[selectedMeasureType]"
-            :measurementType="selectedMeasureType"
-        />
-        <p v-else>
-            Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
-        </p>
-        <ChartSelector @selectType="handleMeasureTypeSelect"/>
+    <h1>{{ farmName }}</h1>
+    <IonList>
+        <IonListHeader>
+            <IonLabel>
+                <h1>Sensori collegati alla fattoria</h1>
+            </IonLabel>
+        </IonListHeader>
+        <IonItem 
+            v-for="sensor in sensorData"
+            :key="sensor.serialNumber"
+            button
+            @click="selectedSensor = sensor.serialNumber" 
+            :color="selectedSensor === sensor.serialNumber ? 'light' : ''"
+            >
+            <SeverityIcon :severity="sensor.severity" slot="start"/>
+            <IonLabel>
+                <span><strong>{{ sensor.name }}</strong>, numero seriale: {{ sensor.serialNumber }} </span>
+            </IonLabel>
+        </IonItem>
+    </IonList>
+    <div class="chart-data-wrapper">
+        <IonSelect 
+            :disabled="sensorData.length === 0" 
+            aria-label="Farm" 
+            interface="popover" 
+            placeholder="Seleziona un sensore" 
+            v-model="selectedSensor" 
+            >
+            <div slot="label">Grafici per il sensore: </div>
+            <br/>
+            <IonSelectOption v-for="sensor in sensorData" :key="sensor.serialNumber" :value="sensor.serialNumber">
+                {{ sensor.name }}
+            </IonSelectOption>
+        </IonSelect>
+        <div v-if="selectedSensor && measurementsLoaded">
+            <MeasureChart 
+                v-if="allMeasures[selectedMeasureType].length"
+                :measureData="allMeasures[selectedMeasureType]"
+                :measurementType="selectedMeasureType"
+            />
+            <p v-else>
+                Nessun dato disponibile per {{ selectedMeasureType.toLowerCase() }}.
+            </p>
+            <ChartSelector @selectType="handleMeasureTypeSelect"/>
+        </div>
+        <div v-else-if="selectedSensor && !measurementsLoaded" class="spinner-div">
+            <IonSpinner name="dots"></IonSpinner>
+        </div>
     </div>
-</div>
 
 </template>
 
 <style scoped>
-.chart-section {
-  position: relative;
-  padding-bottom: 6rem;
+.chart-data-wrapper {
+    width: 100%;
+    max-width: 600px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 1rem;
 }
 
-.chart-data-wrapper {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 1rem;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-  padding: 1rem;
+.spinner-div{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 </style>

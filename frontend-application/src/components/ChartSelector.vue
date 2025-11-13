@@ -2,7 +2,7 @@
 import { IonFab, IonFabButton, IonIcon, IonFabList } from '@ionic/vue';
 import { thermometerOutline, water, flashOutline, swapHorizontalOutline } from 'ionicons/icons';
 import { defineComponent } from 'vue';
-import pressureIcon from '@/assets/pressure-svgrepo-com.svg';
+import phosphorus from '@/assets/phosphorus.svg';
 import salinityIcon from '@/assets/salt-svgrepo-com.svg';
 import nitrogen from '@/assets/nitrogen-svgrepo-com.svg';
 import potassium from '@/assets/potassium.svg';
@@ -26,8 +26,9 @@ export default defineComponent({
                 Salinità: salinityIcon,
                 Azoto: nitrogen,
                 Potassio: potassium,
-                Fosforo: ph,
-                Conducibilità: flashOutline
+                Fosforo: phosphorus,
+                Conducibilità: flashOutline,
+                Ph: ph,
             },
             swap: swapHorizontalOutline
         };
@@ -35,19 +36,6 @@ export default defineComponent({
     computed: {
         iconEntries(): [MeasureType, string][] {
             return Object.entries(this.icons) as [MeasureType, string][];
-        },
-        topIcon(): [MeasureType, string] | null {
-            return this.iconEntries.length % 2 === 1 
-                ? this.iconEntries[Math.floor(this.iconEntries.length / 2)]
-                : null;
-        },
-        leftIcons(): [MeasureType, string][] {
-            const mid = Math.floor(this.iconEntries.length / 2);
-            return this.iconEntries.slice(0, mid);
-        },
-        rightIcons(): [MeasureType, string][] {
-            const mid = Math.floor(this.iconEntries.length / 2) + (this.topIcon ? 1 : 0);
-            return this.iconEntries.slice(mid);
         }
     },
     methods: {
@@ -59,37 +47,18 @@ export default defineComponent({
 </script>
 
 <template>
-<IonFab vertical="bottom" horizontal="center">
+<IonFab horizontal="end" vertical="bottom" slot="fixed">
     <IonFabButton>
         <IonIcon :icon="swap"></IonIcon>
     </IonFabButton>
     
-    <!-- Left side -->
-    <IonFabList side="start">
+    <IonFabList side="top">
         <IonFabButton
-            v-for="[type, icon] in leftIcons"
+            v-for="[type, icon] in iconEntries"
             :key="type"
             @click="select(type)"
         >
             <IonIcon :icon="icon" />
-        </IonFabButton>
-    </IonFabList>
-
-    <!-- Right side -->
-    <IonFabList side="end">
-        <IonFabButton
-            v-for="[type, icon] in rightIcons"
-            :key="type"
-            @click="select(type)"
-        >
-            <IonIcon :icon="icon" />
-        </IonFabButton>
-    </IonFabList>
-
-    <!-- Top (single) -->
-    <IonFabList v-if="topIcon" side="top">
-        <IonFabButton @click="select(topIcon[0])">
-            <IonIcon :icon="topIcon[1]" />
         </IonFabButton>
     </IonFabList>
 </IonFab>
