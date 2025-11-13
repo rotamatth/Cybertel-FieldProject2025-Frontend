@@ -25,12 +25,12 @@ import {
 import { getSimpleMeteo } from '@/services/weather';
 
 export class PinPointInfo {
-    sensorId: string;
-    severity: string;
-    sensorName: string;
-    lastUpdate: Date;
-    latitude: number;
-    longitude: number;
+    sensorId?: string;
+    severity?: string;
+    sensorName?: string;
+    lastUpdate?: Date;
+    latitude?: number;
+    longitude?: number;
 
     public constructor(
         sensorId: string, 
@@ -40,9 +40,6 @@ export class PinPointInfo {
         latitude: number,
         longitude: number
     ){
-        if(!(severity === 'success' || severity === 'warning' || severity === 'danger')){
-            throw new Error(`Severity: '${severity}' not admitted`)
-        }
         this.sensorId = sensorId
         this.severity = severity
         this.sensorName = sensorName

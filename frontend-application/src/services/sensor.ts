@@ -3,6 +3,7 @@ import { getValidToken } from '@/services/auth'
 import { Entity } from "./entity_interface";
 import { errorHandler, ErrorMessageHandler } from "./errors";
 import { successToast } from "./toast";
+import { PinPointInfo } from "@/components/PinPoint.vue";
 
 /**
  * Optional parameters for constructing a SensorData object.
@@ -153,6 +154,44 @@ export async function getAllSensorsByFarmUuid(farm_uuid: String): Promise<Sensor
         });
 
         console.log("API raw response:", sensorData);
+        return sensorData
+    } catch (error) {
+        return []
+    }
+}
+
+export async function getAllSensorsByUser(): Promise<PinPointInfo[]> {
+    try {
+        let response = await
+            axios.get(
+                `${import.meta.env.VITE_BACKEND_URL}/sensors/me`,
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                }
+            )
+
+        console.log(response.data)
+
+        let sensorData: PinPointInfo[] = []
+        
+        try{
+            sensorData = response.data.map((s: any) => {
+                return new PinPointInfo(
+                    s.sensorId,
+                    s.severity?.toLowerCase(),
+                    s.sensorName,
+                    s.lastUpdate? new Date(s.lastUpdate): new Date(),
+                    s.latitude,
+                    s.longitude
+                );
+            });
+            console.log(sensorData)
+        } catch(error) {
+            console.log(error)
+        }
+
         return sensorData
     } catch (error) {
         return []

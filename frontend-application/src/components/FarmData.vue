@@ -8,13 +8,22 @@ import {
     IonSelect,
     IonSelectOption,
     IonSpinner,
-    IonContent
+    IonContent,
+    IonIcon
 } from '@ionic/vue'; 
+import {
+    sunnyOutline,
+    cloudyOutline,
+    rainyOutline,
+    snowOutline,
+    waterOutline
+} from 'ionicons/icons'; 
 import { SensorData } from '@/services/sensor';
 import SeverityIcon from './SeverityIcon.vue';
 import ChartSelector from './ChartSelector.vue';
 import MeasureChart from './MeasureChart.vue';
 import { MeasureData, MeasureType, getAllMeasuresPerSensor } from '@/services/measure';
+import { getSimpleMeteo } from '@/services/weather';
 
 export default defineComponent({
     name: 'FarmData',
@@ -29,16 +38,35 @@ export default defineComponent({
         ChartSelector,
         MeasureChart,
         IonSpinner,
-        IonContent
+        IonContent,
+        IonIcon
     },
     props: {
         farmName: {
             type: String,
             required: true
         },
+        latitude: {
+            type: Number,
+            required: true
+        },
+        longitude: {
+            type: Number,
+            required: true
+        },
         sensorData: {
             type: Array as PropType<SensorData[]>,
             required: true,
+        }
+    },
+    computed: {
+        weatherIcon(): string {
+            if (!this.meteoInfo) return cloudyOutline;
+            const { rain, snowfall, cloud_cover } = this.meteoInfo.current;
+            if (snowfall > 0) return snowOutline;
+            if (rain > 0) return rainyOutline;
+            if (cloud_cover > 60) return cloudyOutline;
+            return sunnyOutline;
         }
     },
     data() {
@@ -55,13 +83,23 @@ export default defineComponent({
                 "Ph": []
             } as Record<MeasureType, MeasureData[]>,
             selectedMeasureType: 'Temperatura' as MeasureType,
-            measurementsLoaded: false
+            measurementsLoaded: false,
+            sunnyOutline: sunnyOutline,
+            cloudyOutline: cloudyOutline,
+            rainyOutline: rainyOutline,
+            snowOutline: snowOutline,
+            waterOutline: waterOutline,
+            meteoInfo: null as any
         }
     },
-    mounted() {
+    async mounted() {
         if (this.sensorData.length > 0) {
             this.selectedSensor = this.sensorData[0].serialNumber;
         }
+        this.meteoInfo = await getSimpleMeteo({
+            latitude: this.latitude, 
+            longitude: this.longitude
+        });
     },
     watch: {
         async selectedSensor(newSensor) {
@@ -88,11 +126,17 @@ export default defineComponent({
 </script>
 
 <template>
-    <h1>{{ farmName }}</h1>
+    <div class="title">
+        <span id="farm-name">{{ farmName }}</span>
+        <div class="weather-text">
+            <IonIcon :icon="weatherIcon"/>
+            {{ meteoInfo.current.temperature_2m.toFixed(1) }} °C
+        </div>
+    </div>
     <IonList>
         <IonListHeader>
             <IonLabel>
-                <h1>Sensori collegati alla fattoria</h1>
+                <h2>Sensori collegati alla fattoria</h2>
             </IonLabel>
         </IonListHeader>
         <IonItem 
@@ -158,5 +202,25 @@ export default defineComponent({
     flex-direction: column;
     justify-content: center;
     align-items: center;
+}
+
+.weather-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 2em;
+    font-weight: 300;
+}
+
+.title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#farm-name {
+    font-size: 2em;
+    font-weight: 600;
 }
 </style>

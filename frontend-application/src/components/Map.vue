@@ -26,7 +26,8 @@ export default defineComponent({
     };
   },
   async mounted() {
-    this.initMap();
+    await this.initMap();
+    this.$emit('map-loaded');
   },
   methods: {
     async obtainGpsLocation() {
@@ -35,7 +36,7 @@ export default defineComponent({
       return [coords.longitude, coords.latitude]
     },
     async initMap() {
-      await nextTick(); // Ensure DOM ready
+      await nextTick();
       useGeographic();
 
       const center = await this.obtainGpsLocation();
@@ -66,7 +67,9 @@ export default defineComponent({
 
         const overlay = new Overlay({
           element: el,
-          position: [pinPointInfo.longitude, pinPointInfo.latitude],
+          position: [
+            pinPointInfo.longitude? pinPointInfo.longitude: 0, 
+            pinPointInfo.latitude? pinPointInfo.latitude: 0],
           positioning: "bottom-center",
           stopEvent: false,
         });

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { MeasureData, MeasureType } from '@/services/measure';
-import { computed, defineComponent, PropType, ref } from 'vue';
+import { defineComponent, PropType } from 'vue';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -45,7 +45,7 @@ export default defineComponent({
   },
   data(){
     return {
-      selectedRange: '1d' as '1h' | '1d' | '1w' | '1m' | '1y',
+      selectedRange: '1d' as '5m' | '1h' | '1d' | '1w' | '1m' | '1y',
       MAX_POINTS: 1000,
     };
   },
@@ -100,6 +100,7 @@ export default defineComponent({
     getTimeRangeMillis(key: string) {
       const hour = 60 * 60 * 1000;
       switch (key) {
+        case '5m': return 5000;
         case '1h': return hour;
         case '1d': return 24 * hour;
         case '1w': return 7 * 24 * hour;
@@ -141,13 +142,14 @@ export default defineComponent({
   <div class="chart-container">
     <div class="time-selector">
       <button
-        v-for="range in (['1h', '1d', '1w', '1m', '1y'] as const)"
+        v-for="range in (['5m', '1h', '1d', '1w', '1m', '1y'] as const)"
         :key="range"
         @click="selectedRange = range"
         :class="{ active: selectedRange === range }"
       >
         {{
-          range === '1h' ? '1h' :
+          range === '5m' ? '5 minuti':
+          range === '1h' ? '1 ora' :
           range === '1d' ? '1 giorno' :
           range === '1w' ? '1 settimana' :
           range === '1m' ? '1 mese' :
