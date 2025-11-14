@@ -74,7 +74,6 @@ export default defineComponent({
         }
     },
     data() {
-        console.log(this.selected_sensor_uuid);
         return {
             selectedSensor: this.selected_sensor_uuid || '' as string,
             allMeasures: {
@@ -105,13 +104,13 @@ export default defineComponent({
             latitude: this.latitude, 
             longitude: this.longitude
         });
+        if(this.selected_sensor_uuid){
+            await this.loadMeasurements(this.selected_sensor_uuid);
+        }
     },
     watch: {
         async selectedSensor(newSensor) {
-            if (!newSensor) return;
-            this.measurementsLoaded = false;
-            this.allMeasures = await getAllMeasuresPerSensor(newSensor);
-            this.measurementsLoaded = true;
+            await this.loadMeasurements(newSensor);
         },
         sensorData: {
             handler(newSensors) {
@@ -125,6 +124,12 @@ export default defineComponent({
     methods: {
         handleMeasureTypeSelect(type: MeasureType) {
             this.selectedMeasureType = type;
+        },
+        async loadMeasurements(newSensor: string) {
+            if (!newSensor) return;
+            this.measurementsLoaded = false;
+            this.allMeasures = await getAllMeasuresPerSensor(newSensor);
+            this.measurementsLoaded = true;
         }
     }
 })
