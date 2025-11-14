@@ -1,5 +1,6 @@
 <script lang="ts">
 import { defineComponent, PropType, nextTick } from "vue";
+import { h, render } from "vue";
 import "ol/ol.css";
 import Map from "ol/Map";
 import View from "ol/View";
@@ -61,15 +62,16 @@ export default defineComponent({
         const el = document.createElement("div");
         el.className = "pinpoint-wrapper";
 
-        // Mount a fresh Vue instance of PinPoint
-        const markerApp = createApp(PinPoint, { pinPointInfo });
-        markerApp.mount(el);
+        // Create a VNode that belongs to the SAME app → router is available
+        const vnode = h(PinPoint, { pinPointInfo, router: this.$router });
+        render(vnode, el);
 
         const overlay = new Overlay({
           element: el,
           position: [
-            pinPointInfo.longitude? pinPointInfo.longitude: 0, 
-            pinPointInfo.latitude? pinPointInfo.latitude: 0],
+            pinPointInfo.longitude ?? 0,
+            pinPointInfo.latitude ?? 0
+          ],
           positioning: "bottom-center",
           stopEvent: false,
         });

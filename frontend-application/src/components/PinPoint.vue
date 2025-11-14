@@ -1,5 +1,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
+import { useRouter } from 'vue-router';
 import { 
     IonIcon, 
     IonButton, 
@@ -31,6 +32,10 @@ export class PinPointInfo {
     lastUpdate?: Date;
     latitude?: number;
     longitude?: number;
+    farmUuid?: string;
+    farmLatitude?: number;
+    farmLongitude?: number;
+    farmName?: string;
 
     public constructor(
         sensorId: string, 
@@ -38,7 +43,11 @@ export class PinPointInfo {
         sensorName: string,
         lastUpdate: Date, 
         latitude: number,
-        longitude: number
+        longitude: number,
+        farmUuid: string,
+        farmLatitude: number,
+        farmLongitude: number,
+        farmName: string
     ){
         this.sensorId = sensorId
         this.severity = severity
@@ -46,6 +55,10 @@ export class PinPointInfo {
         this.lastUpdate = lastUpdate
         this.latitude = latitude
         this.longitude = longitude
+        this.farmUuid = farmUuid,
+        this.farmLatitude = farmLatitude,
+        this.farmLongitude = farmLongitude,
+        this.farmName = farmName
     }
 }
 
@@ -68,6 +81,10 @@ export default defineComponent({
         pinPointInfo: {
             type: PinPointInfo,
             required: true
+        },
+        router: { 
+            type: Object, 
+            required: true 
         }
     },
     data() {
@@ -122,6 +139,25 @@ export default defineComponent({
                 hour12: false
             }).format(date);
         }
+    },
+    methods: {
+        async openFarmDashboard(ev: Event) {
+            const popover = (ev.target as HTMLElement)?.closest('ion-popover') as any;
+
+            if (popover && typeof popover.dismiss === 'function') {
+                await popover.dismiss();
+            }
+            this.router.push({
+                name: 'FarmDashboard',
+                params: { farm_uuid: this.pinPointInfo.farmUuid },
+                query: {
+                    farmName: this.pinPointInfo.farmName,
+                    latitude: this.pinPointInfo.farmLatitude,
+                    longitude: this.pinPointInfo.farmLongitude,
+                    selected_sensor_uuid: this.pinPointInfo.sensorId
+                }
+            });
+        }
     }
 })
 </script>
@@ -151,7 +187,7 @@ export default defineComponent({
         <IonCardContent>
             Ultimo update: {{ formattedLastUpdate }}
         </IonCardContent>
-        <IonButton fill="clear">Vedi tutto</IonButton>
+        <IonButton fill="clear" @click.stop="openFarmDashboard($event)">Vedi tutto</IonButton>
     </IonCard>
 </IonPopover>
 </template>

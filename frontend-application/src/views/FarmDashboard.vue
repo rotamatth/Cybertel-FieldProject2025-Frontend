@@ -26,6 +26,7 @@ export default defineComponent({
             latitude: 0 as number,
             longitude: 0 as number,
             sensorData: [] as SensorData[],
+            selected_sensor_uuid: '' as string
         };
     },
     created() {
@@ -33,6 +34,7 @@ export default defineComponent({
         this.farmName = route.query.farmName as string;
         this.latitude = parseFloat(route.query.latitude as string);
         this.longitude = parseFloat(route.query.longitude as string);
+        this.selected_sensor_uuid = route.query.selected_sensor_uuid as string;
     },
     async mounted() {
         this.sensorData = await getAllSensorsByFarmUuid(this.farm_uuid)
@@ -47,8 +49,9 @@ export default defineComponent({
             <FarmData
                 :farm-name="farmName"
                 :latitude="latitude"
-                :longitude="longitude",
+                :longitude="longitude"
                 :sensor-data="sensorData"
+                :selected_sensor_uuid="selected_sensor_uuid"
             ></FarmData>
         </IonContent>
     </IonPage>

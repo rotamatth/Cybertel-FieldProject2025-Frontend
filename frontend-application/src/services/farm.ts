@@ -134,3 +134,22 @@ export async function getFarmList(): Promise<Array<FarmData>> {
         return []
     }
 }
+
+export async function updateFarmName(farmUuid: string, editName: string){
+    try{
+        await 
+            axios.put(
+                `${import.meta.env.VITE_BACKEND_URL}/users/farms/${farmUuid}`,
+                {
+                    farmName: editName
+                },
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                })
+        
+    } catch (error) {
+        developmentLogs(error as AxiosError)
+    }
+}

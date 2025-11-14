@@ -184,7 +184,11 @@ export async function getAllSensorsByUser(): Promise<PinPointInfo[]> {
                     s.sensorName,
                     s.lastUpdate? new Date(s.lastUpdate): new Date(),
                     s.latitude,
-                    s.longitude
+                    s.longitude,
+                    s.farmUuid,
+                    s.farmLatitude,
+                    s.farmLongitude,
+                    s.farmName
                 );
             });
             console.log(sensorData)

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { Router, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { 
     IonList, 
     IonListHeader, 
@@ -14,10 +14,12 @@ import {
     IonIcon,
     IonCardTitle,
     IonLabel,
-    IonSpinner
+    IonSpinner,
+    IonButton,
+    IonInput
 } from '@ionic/vue';
-import { FarmData, getFarmList } from '@/services/farm';
-import { trash, createOutline, pencil, caretForwardOutline } from 'ionicons/icons';
+import { FarmData, getFarmList, updateFarmName } from '@/services/farm';
+import { trash, createOutline, pencil, caretForwardOutline, saveOutline, close } from 'ionicons/icons';
 import FormButton from './FormButton.vue';
 
 export default defineComponent({
@@ -36,6 +38,8 @@ export default defineComponent({
         FormButton,
         IonLabel,
         IonSpinner,
+        IonInput,
+        IonButton,
         IonIcon
     },
     data(){
@@ -45,8 +49,13 @@ export default defineComponent({
             trash: trash,
             createOutline: createOutline,
             pencil: pencil,
+            close: close,
+            saveOutline: saveOutline,
             caretForwardOutline: caretForwardOutline,
-            farms_loaded: false
+            farms_loaded: false,
+            editingFarmUuid: null as string | null,
+            editName: "",
+            slidingItems: {} as Record<string, HTMLIonItemSlidingElement>
         }
     },
     setup() {
@@ -59,6 +68,9 @@ export default defineComponent({
     },
     methods: {
         goToDashboard(farm: FarmData) {
+            if(this.editingFarmUuid !== null) {
+                return
+            }
             this.router.push({
                 name: 'FarmDashboard',
                 params: { farm_uuid: farm.farmUuid },
@@ -68,7 +80,34 @@ export default defineComponent({
                     longitude: farm.longitude
                 }
             })
+        },
+        
+        startEditing(farm: FarmData) {
+            this.closeSliding(farm.farmUuid);
+            this.editingFarmUuid = farm.farmUuid;
+        },
+
+        async saveFarmName(farm: FarmData) {
+            await updateFarmName(farm.farmUuid, this.editName);
+            this.editingFarmUuid = null;
+            this.farms_loaded = false;
+            this.farms = await getFarmList();
+            this.farms_loaded = true;
+        },
+
+        cancelEditing() {
+            this.editingFarmUuid = null;
+        },
+
+        closeSliding(uuid: string) {
+            const sliding = this.slidingItems[uuid];
+
+            if (sliding?.$el && typeof sliding.$el.close === "function") {
+                sliding.$el.close();
+            }
         }
+
+
     }
 })
 </script>
@@ -81,15 +120,36 @@ export default defineComponent({
         </IonLabel>
     </IonListHeader>
     <div v-if="farms_loaded">
-        <IonItemSliding v-if="farms.length !== 0" v-for="farm in farms">
+        <IonItemSliding 
+            v-if="farms.length !== 0" 
+            v-for="farm in farms"
+            :key="farm.farmUuid"
+            :ref="el => slidingItems[farm.farmUuid] = el"
+        >
             <IonItem 
                 button 
                 :detail="true" 
                 :detailIcon="caretForwardOutline" 
                 @click="goToDashboard(farm)"
             >
+                <IonInput 
+                    v-if="editingFarmUuid !== null && editingFarmUuid === farm.farmUuid" 
+                    label="Modifica nome della fattoria" 
+                    label-placement="stacked" 
+                    placeholder="Enter text"
+                    v-model="editName"
+                    :clear-on-edit="true"
+                    :value="farm.farmName"
+                >
+                    <IonButton fill="clear" slot="end" aria-label="salva" @click.stop="saveFarmName(farm)">
+                        <IonIcon slot="icon-only" color="primary" :icon="saveOutline"/>
+                    </IonButton>
+                    <IonButton fill="clear" slot="end" aria-label="annulla" @click.stop="cancelEditing()">
+                        <IonIcon slot="icon-only" color="danger" :icon="close"/>
+                    </IonButton>
+                </IonInput>
                 <IonLabel>
-                    <h2>{{ farm.farmName }}</h2>
+                    <h2 v-if="!(editingFarmUuid !== null && editingFarmUuid === farm.farmUuid)">{{ farm.farmName }}</h2>
                     <p>
                         Longitudine: {{ farm.longitude }}
                         <br/>
@@ -99,7 +159,7 @@ export default defineComponent({
             </IonItem>
             <IonItemOptions>
                 <IonItemOption color="transparent">
-                    <IonIcon slot="icon-only" color="primary" :icon="pencil"/>
+                    <IonIcon slot="icon-only" color="primary" :icon="pencil" @click.stop="startEditing(farm)"/>
                 </IonItemOption>
                 <IonItemOption color="transparent">
                     <IonIcon slot="icon-only" color="danger" :icon="trash"/>

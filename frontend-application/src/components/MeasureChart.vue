@@ -148,12 +148,12 @@ export default defineComponent({
         :class="{ active: selectedRange === range }"
       >
         {{
-          range === '5m' ? '5 minuti':
-          range === '1h' ? '1 ora' :
-          range === '1d' ? '1 giorno' :
-          range === '1w' ? '1 settimana' :
-          range === '1m' ? '1 mese' :
-          '1 anno'
+          range === '5m' ? '5min':
+          range === '1h' ? '1h' :
+          range === '1d' ? '1d' :
+          range === '1w' ? '1w' :
+          range === '1m' ? '1m' :
+          '1y'
         }}
       </button>
     </div>

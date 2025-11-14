@@ -57,6 +57,10 @@ export default defineComponent({
         sensorData: {
             type: Array as PropType<SensorData[]>,
             required: true,
+        },
+        selected_sensor_uuid: {
+            type: String,
+            required: false
         }
     },
     computed: {
@@ -70,8 +74,9 @@ export default defineComponent({
         }
     },
     data() {
+        console.log(this.selected_sensor_uuid);
         return {
-            selectedSensor: '' as string,
+            selectedSensor: this.selected_sensor_uuid || '' as string,
             allMeasures: {
                 "Umidità": [],
                 "Temperatura": [],
@@ -188,7 +193,7 @@ export default defineComponent({
 .chart-data-wrapper {
     width: 100%;
     max-width: 600px;
-    margin: 40px auto;
+    margin: 0 auto;
     background: #fff;
     border-radius: 1rem;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
@@ -208,7 +213,7 @@ export default defineComponent({
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 2em;
+    font-size: 1.5em;
     font-weight: 300;
 }
 
@@ -220,7 +225,7 @@ export default defineComponent({
 }
 
 #farm-name {
-    font-size: 2em;
-    font-weight: 600;
+    font-size: 1.5em;
+    font-weight: 500;
 }
 </style>
