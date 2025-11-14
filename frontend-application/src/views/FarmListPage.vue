@@ -17,7 +17,7 @@ export default defineComponent({
 
 <template>
     <IonPage>
-        <Navbar></Navbar>
+        <Navbar page-on="farm-list"></Navbar>
         <IonContent>
             <FarmList></FarmList>
         </IonContent>

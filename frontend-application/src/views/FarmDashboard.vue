@@ -44,7 +44,7 @@ export default defineComponent({
 
 <template>
     <IonPage>
-        <Navbar></Navbar>
+        <Navbar page-on="farm-list"></Navbar>
         <IonContent class="ion-padding">
             <FarmData
                 :farm-name="farmName"
