@@ -8,7 +8,6 @@ import TileLayer from "ol/layer/Tile";
 import OSM from "ol/source/OSM";
 import { useGeographic } from "ol/proj";
 import Overlay from "ol/Overlay";
-import { createApp } from "vue";
 import PinPoint, { PinPointInfo } from "./PinPoint.vue";
 import { getCoordinates, Coordinates } from "@/services/coordinate";
 
@@ -57,12 +56,10 @@ export default defineComponent({
 
       await nextTick();
 
-      // Add a DOM overlay for each PinPoint
       this.pinPoints.forEach((pinPointInfo) => {
         const el = document.createElement("div");
         el.className = "pinpoint-wrapper";
 
-        // Create a VNode that belongs to the SAME app → router is available
         const vnode = h(PinPoint, { pinPointInfo, router: this.$router });
         render(vnode, el);
 
@@ -79,7 +76,6 @@ export default defineComponent({
         this.mainMap.addOverlay(overlay);
       });
 
-      // Force resize for Ionic content
       setTimeout(() => {
         this.mainMap.updateSize();
       }, 500);
