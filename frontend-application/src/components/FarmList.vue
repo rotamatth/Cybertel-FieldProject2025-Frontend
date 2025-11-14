@@ -16,10 +16,12 @@ import {
     IonLabel,
     IonSpinner,
     IonButton,
-    IonInput
+    IonPopover,
+    IonInput,
+    IonContent
 } from '@ionic/vue';
-import { FarmData, getFarmList, updateFarmName } from '@/services/farm';
-import { trash, createOutline, pencil, caretForwardOutline, saveOutline, close } from 'ionicons/icons';
+import { FarmData, getFarmList } from '@/services/farm';
+import { trash, createOutline, pencil, caretForwardOutline, saveOutline, close, checkmark } from 'ionicons/icons';
 import FormButton from './FormButton.vue';
 
 export default defineComponent({
@@ -40,6 +42,8 @@ export default defineComponent({
         IonSpinner,
         IonInput,
         IonButton,
+        IonPopover,
+        IonContent,
         IonIcon
     },
     data(){
@@ -55,6 +59,7 @@ export default defineComponent({
             farms_loaded: false,
             editingFarmUuid: null as string | null,
             editName: "",
+            checkmark: checkmark,
             slidingItems: {} as Record<string, HTMLIonItemSlidingElement>
         }
     },
@@ -85,14 +90,13 @@ export default defineComponent({
         startEditing(farm: FarmData) {
             this.closeSliding(farm.farmUuid);
             this.editingFarmUuid = farm.farmUuid;
+            this.editName = farm.farmName;
         },
 
         async saveFarmName(farm: FarmData) {
-            await updateFarmName(farm.farmUuid, this.editName);
+            await farm.updateFarmName(this.editName);
+            farm.farmName = this.editName; 
             this.editingFarmUuid = null;
-            this.farms_loaded = false;
-            this.farms = await getFarmList();
-            this.farms_loaded = true;
         },
 
         cancelEditing() {
@@ -105,9 +109,25 @@ export default defineComponent({
             if (sliding?.$el && typeof sliding.$el.close === "function") {
                 sliding.$el.close();
             }
+        },
+
+        async dismissPopover(uuid: string, ev: Event) {
+            const popover = (ev.target as HTMLElement)?.closest('ion-popover') as any;
+
+            if (popover && typeof popover.dismiss === 'function') {
+                await popover.dismiss();
+            }
+
+            this.closeSliding(uuid);
+        },
+
+        async deleteFarm(farm: FarmData, idx: number, ev: Event) {
+            await farm.deleteFarm();
+            const first_half = this.farms.slice(0, idx);
+            const second_half = this.farms.slice(idx + 1, this.farms.length);
+            this.farms = first_half.concat(second_half);
+            await this.dismissPopover(farm.farmUuid, ev);
         }
-
-
     }
 })
 </script>
@@ -122,48 +142,65 @@ export default defineComponent({
     <div v-if="farms_loaded">
         <IonItemSliding 
             v-if="farms.length !== 0" 
-            v-for="farm in farms"
+            v-for="(farm, idx) in farms"
             :key="farm.farmUuid"
             :ref="el => slidingItems[farm.farmUuid] = el"
         >
             <IonItem 
-                button 
+                :button="!(editingFarmUuid !== null && editingFarmUuid === farm.farmUuid)" 
                 :detail="true" 
                 :detailIcon="caretForwardOutline" 
                 @click="goToDashboard(farm)"
             >
-                <IonInput 
-                    v-if="editingFarmUuid !== null && editingFarmUuid === farm.farmUuid" 
-                    label="Modifica nome della fattoria" 
-                    label-placement="stacked" 
-                    placeholder="Enter text"
-                    v-model="editName"
-                    :clear-on-edit="true"
-                    :value="farm.farmName"
-                >
-                    <IonButton fill="clear" slot="end" aria-label="salva" @click.stop="saveFarmName(farm)">
-                        <IonIcon slot="icon-only" color="primary" :icon="saveOutline"/>
-                    </IonButton>
-                    <IonButton fill="clear" slot="end" aria-label="annulla" @click.stop="cancelEditing()">
-                        <IonIcon slot="icon-only" color="danger" :icon="close"/>
-                    </IonButton>
-                </IonInput>
-                <IonLabel>
-                    <h2 v-if="!(editingFarmUuid !== null && editingFarmUuid === farm.farmUuid)">{{ farm.farmName }}</h2>
-                    <p>
-                        Longitudine: {{ farm.longitude }}
-                        <br/>
-                        Latitudine: {{ farm.latitude }}
-                    </p>
-                </IonLabel>
+                <div class="farm-entry">
+                    <IonInput 
+                        v-if="editingFarmUuid !== null && editingFarmUuid === farm.farmUuid" 
+                        label="Modifica nome della fattoria" 
+                        label-placement="stacked" 
+                        placeholder="Enter text"
+                        v-model="editName"
+                        :clear-on-edit="true"
+                    >
+                        <IonButton fill="clear" slot="end" aria-label="salva" @click.stop="saveFarmName(farm)">
+                            <IonIcon slot="icon-only" color="primary" :icon="saveOutline"/>
+                        </IonButton>
+                        <IonButton fill="clear" slot="end" aria-label="annulla" @click.stop="cancelEditing()">
+                            <IonIcon slot="icon-only" color="danger" :icon="close"/>
+                        </IonButton>
+                    </IonInput>
+                    <IonLabel>
+                        <h2 v-if="!(editingFarmUuid !== null && editingFarmUuid === farm.farmUuid)">{{ farm.farmName }}</h2>
+                        <p>
+                            Longitudine: {{ farm.longitude }}
+                            <br/>
+                            Latitudine: {{ farm.latitude }}
+                        </p>
+                    </IonLabel>
+                </div>
             </IonItem>
             <IonItemOptions>
                 <IonItemOption color="transparent">
                     <IonIcon slot="icon-only" color="primary" :icon="pencil" @click.stop="startEditing(farm)"/>
                 </IonItemOption>
-                <IonItemOption color="transparent">
+                <IonItemOption :id="'open-sure-popover-' + farm.farmUuid" color="transparent">
                     <IonIcon slot="icon-only" color="danger" :icon="trash"/>
                 </IonItemOption>
+                <IonPopover :trigger="'open-sure-popover-' + farm.farmUuid" trigger-action="click">
+                    <IonContent class="ion-padding">
+                        <strong>Sei sicuro?</strong>
+                        <br/> 
+                        L'operazione non è reversibile e perderai tutti i dati 
+                        relativi a questa fattoria!
+                        <div class="pop-over-buttons">
+                            <IonButton fill="clear" slot="end" aria-label="Sono sicuro"  @click.stop="deleteFarm(farm, idx, $event)">
+                                <IonIcon slot="icon-only" color="primary" :icon="checkmark"/>
+                            </IonButton>
+                            <IonButton fill="clear" slot="end" aria-label="Annulla" @click.stop="dismissPopover(farm.farmUuid, $event)">
+                                <IonIcon slot="icon-only" color="danger" :icon="close"/>
+                            </IonButton>
+                        </div>
+                    </IonContent>
+                </IonPopover>
             </IonItemOptions>
         </IonItemSliding>
         <div class="no-farm-div" v-else>
@@ -203,5 +240,19 @@ export default defineComponent({
 ion-spinner {
     width: 100px;
     height: 100px;
+}
+
+.farm-entry {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.pop-over-buttons {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
 }
 </style>

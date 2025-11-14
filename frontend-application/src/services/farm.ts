@@ -105,6 +105,43 @@ export class FarmData implements Entity, ErrorMessageHandler {
             return false
         }
     }
+
+    async deleteFarm(){
+        try{
+            await 
+                axios.delete(
+                    `${import.meta.env.VITE_BACKEND_URL}/users/farms/${this.farmUuid}`,
+                    {
+                        headers:{
+                            'Authorization': `Bearer ${await getValidToken()}`
+                        }
+                    })
+            await successToast('Fattoria cancellata correttamente!')
+        } catch (error) {
+            await errorHandler(error as AxiosError, this);
+            developmentLogs(error as AxiosError)
+        }
+    }
+
+    async updateFarmName(editName: string){
+        try{
+            await 
+                axios.put(
+                    `${import.meta.env.VITE_BACKEND_URL}/users/farms/${this.farmUuid}`,
+                    {
+                        farmName: editName
+                    },
+                    {
+                        headers:{
+                            'Authorization': `Bearer ${await getValidToken()}`
+                        }
+                    })
+            
+        } catch (error) {
+            await errorHandler(error as AxiosError, this);
+            developmentLogs(error as AxiosError)
+        }
+    }
 }
 
 /**
@@ -127,29 +164,10 @@ export async function getFarmList(): Promise<Array<FarmData>> {
                         'Authorization': `Bearer ${await getValidToken()}`
                     }
                 })
-        let farmData: Array<FarmData> = response.data
-        return farmData
+                
+        return response.data.map((obj: any) => new FarmData(obj));
     } catch (error) {
         developmentLogs(error as AxiosError)
         return []
-    }
-}
-
-export async function updateFarmName(farmUuid: string, editName: string){
-    try{
-        await 
-            axios.put(
-                `${import.meta.env.VITE_BACKEND_URL}/users/farms/${farmUuid}`,
-                {
-                    farmName: editName
-                },
-                {
-                    headers:{
-                        'Authorization': `Bearer ${await getValidToken()}`
-                    }
-                })
-        
-    } catch (error) {
-        developmentLogs(error as AxiosError)
     }
 }
