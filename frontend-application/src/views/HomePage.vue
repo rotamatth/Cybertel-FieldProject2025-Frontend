@@ -36,7 +36,7 @@ export default defineComponent({
 
 <template>
   <ion-page>
-    <Navbar></Navbar>
+    <Navbar page-on="home-page"></Navbar>
     <ion-content :fullscreen="true">
       <div v-if="pinsLoaded" id="container">
         <Map :pin-points="points" @map-loaded="receiveMapLoaded"></Map>
