@@ -62,7 +62,7 @@ export class NotificationData implements ErrorMessageHandler{
         this.read = read;
         this.timestamp = timestamp;
     }
-    
+
     getErrorMessage(error: AxiosError): string {
         if (error.response?.status === 404) {
             return "Notifica non trovata.";
@@ -81,6 +81,7 @@ export class NotificationData implements ErrorMessageHandler{
             await 
                 axios.patch(
                     `${import.meta.env.VITE_BACKEND_URL}/notifications/${this.notificationDid}/read`,
+                    {},
                     {
                         headers: {
                             'Authorization': `Bearer ${await getValidToken()}`

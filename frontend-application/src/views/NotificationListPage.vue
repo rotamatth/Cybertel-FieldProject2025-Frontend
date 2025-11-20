@@ -10,12 +10,14 @@ import {
     IonToolbar, 
     IonTitle, 
     IonButtons,
-    IonBackButton
+    IonBackButton,
+    IonPage,
+    IonBadge
 } from '@ionic/vue';
 import { chevronBack } from 'ionicons/icons';
 import { notifications } from 'ionicons/icons';
 import { defineComponent } from 'vue';
-import { getAllNotifications, getAllNotificationsToBeRead, NotificationData } from '@/services/notifications';
+import { getAllNotifications, NotificationData } from '@/services/notifications';
 import NotificationList from '@/components/NotificationList.vue';
 
 export default defineComponent({
@@ -32,13 +34,16 @@ export default defineComponent({
         IonButtons,
         IonContent,
         NotificationList,
-        IonBackButton
+        IonBackButton,
+        IonPage,
+        IonBadge
     },
     data() {
         return {
             notifications: [] as NotificationData[],
             back: chevronBack,
-            notificationLoaded: false
+            notificationLoaded: false,
+            readNotifications: {} as Record<string, boolean>
         }
     },
     async mounted() {
@@ -49,58 +54,77 @@ export default defineComponent({
         notificationsToBeRead(): NotificationData[]{
             let notList: NotificationData[] = [];
             this.notifications.forEach(notification => {
-                if(!notification.read) notList.push(notification)
+                if(!notification.read && this.readNotifications[notification.notificationDid] === undefined) notList.push(notification)
             })
             return notList
         },
         allNotificationNumber(): Number {
-            return notifications.length
+            return this.notifications.length
         },
         toBeReadNotificationNumber(): Number {
             return this.notificationsToBeRead.length
         }
+    },
+    methods: {
+        updateRead(did: string) {
+            this.readNotifications = {
+                ...this.readNotifications,
+                [did]: true
+            };
+        }
+
     }
 })
 </script>
 
 <template>
-    <IonHeader>
-        <IonToolbar>
-            <IonButtons slot="start">
-                <IonBackButton :icon="back"/>
-            </IonButtons>
-            <IonTitle>
-                Notifiche
-            </IonTitle>
-        </IonToolbar>
-    </IonHeader>
-    <IonSegment :disabled="notifications.length === 0">
-        <IonSegmentButton value="da_leggere" content-id="da_leggere">
-            <IonLabel>Da Leggere (<span>{{ toBeReadNotificationNumber }}</span>)</IonLabel>
-        </IonSegmentButton>
-        <IonSegmentButton value="tutte" content-id="tutte">
-            <IonLabel>Tutte</IonLabel>
-        </IonSegmentButton>
-    </IonSegment>
-    <IonSegmentView v-if="notificationLoaded">
-        <IonSegmentContent id="da_leggere">
-            <NotificationList 
-                v-if="toBeReadNotificationNumber !== 0" 
-                :notifications="notificationsToBeRead"
-            />
-            <IonLabel v-else>
-                Non hai notifiche da leggere al momento!
-            </IonLabel>
-        </IonSegmentContent>
-        <IonSegmentContent id="tutte">
-            <NotificationList 
-                v-if="allNotificationNumber !== 0" 
-                :notifications="notifications" 
-                :on-all-page="true"
-            />
-            <IonLabel v-else>
-                Non hai ancora recevuto nessuna notifica
-            </IonLabel>
-        </IonSegmentContent>
-    </IonSegmentView>
+    <IonPage>
+        <IonHeader>
+            <IonToolbar>
+                <IonButtons slot="start">
+                    <IonBackButton :icon="back"/>
+                </IonButtons>
+                <IonTitle>
+                    Notifiche
+                </IonTitle>
+            </IonToolbar>
+            <IonSegment>
+                <IonSegmentButton value="daLeggere" content-id="daLeggere">
+                    <IonLabel>
+                        Da Leggere (<span>{{ toBeReadNotificationNumber }}</span>)
+                    </IonLabel>
+                </IonSegmentButton>
+                <IonSegmentButton value="tutte" content-id="tutte">
+                    <IonLabel>
+                        Tutte (<span>{{ allNotificationNumber }}</span>)
+                    </IonLabel>
+                </IonSegmentButton>
+            </IonSegment>
+        </IonHeader>
+        <IonSegmentView>
+            <IonSegmentContent id="daLeggere">
+                <NotificationList 
+                    v-if="toBeReadNotificationNumber !== 0" 
+                    :notifications="notificationsToBeRead"
+                    @remove="updateRead"
+                />
+                <IonLabel v-else>
+                    Non hai notifiche da leggere al momento!
+                </IonLabel>
+            </IonSegmentContent>
+            <IonSegmentContent id="tutte">
+                <NotificationList 
+                    v-if="allNotificationNumber !== 0" 
+                    :notifications="notifications" 
+                    :onAllPage="true"
+                />
+                <IonLabel v-else>
+                    Non hai ancora recevuto nessuna notifica
+                </IonLabel>
+            </IonSegmentContent>
+        </IonSegmentView>
+    </IonPage>
 </template>
+
+<style scoped>
+</style>

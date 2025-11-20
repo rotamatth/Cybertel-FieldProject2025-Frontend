@@ -2,7 +2,7 @@
 import { defineComponent } from 'vue'
 import { useRouter } from 'vue-router';
 import { logout } from '@/services/auth'
-import { IonAvatar, IonButton, IonIcon, IonItem, IonLabel, IonList, IonText } from '@ionic/vue';
+import { IonAvatar, IonButton, IonIcon, IonItem, IonLabel, IonList, IonText, IonPage } from '@ionic/vue';
 import { logOutOutline } from 'ionicons/icons';
 import { UserInfo } from '@/services/user';
 import { getUserInfo } from '@/services/user';
@@ -18,7 +18,8 @@ export default defineComponent({
         IonText,
         IonButton,
         IonIcon,
-        FormButton
+        FormButton,
+        IonPage
     },
     data () {
         return {
@@ -45,6 +46,7 @@ export default defineComponent({
 </script>
 
 <template>
+    <IonPage>
     <div id="avatar-container-wrapper">
             <div class="avatar-half"></div>
             <div class="avatar-half"></div>
@@ -93,7 +95,7 @@ export default defineComponent({
             <FormButton color="danger" @click="doLogout" label="Logout" :icon="logOutOutline"></FormButton>
         </div>
     </ion-content>
-    
+    </IonPage>
 </template>
 
 <style scoped>

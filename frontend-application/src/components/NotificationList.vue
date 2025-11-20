@@ -48,20 +48,43 @@ export default defineComponent({
     },
     data() {
         return {
-            checkmark: checkmark
+            checkmark: checkmark,
         }
     },
     methods: {
         async markAsRead(notification: NotificationData) {
             await notification.markAsRead()
+            this.$emit('remove', notification.notificationDid)
         }
-    }
+    },
+    emits: ['remove']
 })
 </script>
 
 <template>
     <IonList v-if="notifications.length !== 0" :inset="true">
         <IonItemSliding 
+            v-if="!onAllPage"
+            v-for="notification in notifications"
+        >
+            <IonItem button>
+                <Notification
+                    :title="notification.title" 
+                    :content="notification.content" 
+                    :severity="notification.severity" 
+                    :sensor-name="notification.sensorName"
+                    :timestamp="notification.timestamp"
+                />
+            </IonItem>
+            <IonItemOptions side="start">
+                <IonItemOption color="transparent" @click.stop="markAsRead(notification)">
+                    <IonIcon slot="end" :icon="checkmark" color="primary"></IonIcon>
+                    <IonLabel color="primary">Marca come letta</IonLabel>
+                </IonItemOption>
+            </IonItemOptions>
+        </IonItemSliding>
+        <IonItem
+            v-else
             v-for="notification in notifications"
         >
             <Notification
@@ -71,13 +94,7 @@ export default defineComponent({
                 :sensor-name="notification.sensorName"
                 :timestamp="notification.timestamp"
             />
-            <IonItemOptions>
-                <IonItemOption color="transparent" @click.stop="markAsRead(notification)">
-                    <IonIcon slot="end" :icon="checkmark" color="primary"></IonIcon>
-                    <IonLabel color="primary">Marca come letta</IonLabel>
-                </IonItemOption>
-            </IonItemOptions>
-        </IonItemSliding>
+        </IonItem>
     </IonList>
 </template>
 

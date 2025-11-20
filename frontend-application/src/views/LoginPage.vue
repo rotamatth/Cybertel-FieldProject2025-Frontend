@@ -38,6 +38,7 @@ export default defineComponent({
 </script>
 
 <template>
+  <IonPage>
   <IonContent>
     <div class="example-content">
       <IonImg 
@@ -48,6 +49,7 @@ export default defineComponent({
       <IonButton form=true type="button" shape="round" @click="doLogin">Login</IonButton>
     </div>
   </IonContent>
+  </IonPage>
 </template>
 
 <style scoped>

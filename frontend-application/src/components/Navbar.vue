@@ -11,6 +11,7 @@ import {
 import NotificationList from './NotificationList.vue';
 import sensorIcon from '@/assets/sensor-icon.svg';
 import farmIcon from '@/assets/farm-icon.svg'
+import { getAllNotificationsToBeRead, NotificationData } from '@/services/notifications';
 
 export default defineComponent({
     name: 'Navbar',
@@ -42,8 +43,20 @@ export default defineComponent({
             sensorIcon: sensorIcon,
             mapOutline: mapOutline,
             notificationsToBeRead: 0,
-            highestSeverity: 'danger'
+            highestSeverity: 'success'
         }
+    },
+    async mounted() {
+        const lst = await getAllNotificationsToBeRead();
+        this.notificationsToBeRead = lst.length;
+
+        lst.forEach((n) => {
+            if (n.severity === 'danger') {
+                this.highestSeverity = 'danger';
+            } else if (n.severity === 'warning' && this.highestSeverity === 'success') {
+                this.highestSeverity = 'warning';
+            }
+        });
     }
 })
 </script>
@@ -73,10 +86,10 @@ export default defineComponent({
             <IonButton v-else aria-label="Home" href="/home">
                 <IonIcon slot="icon-only" :src="mapOutline"></IonIcon>
             </IonButton>
-            <IonButton id="notifications-trigger" aria-label="Notifications">
+            <IonButton aria-label="Notifications" href="/notifications" router-direction="forward">
                 <div class="icon-with-badge">
                     <IonIcon slot="icon-only" :icon="notificationsOutline"></IonIcon>
-                    <IonBadge :color=highestSeverity>{{ notificationsToBeRead }}</IonBadge>
+                    <IonBadge :color="highestSeverity">{{ notificationsToBeRead }}</IonBadge>
                 </div>
             </IonButton>
             <IonButton aria-label="Profile" href="/me" router-direction="forward">

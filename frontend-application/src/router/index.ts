@@ -6,6 +6,7 @@ import UserProfile from '@/views/UserProfile.vue';
 import NewEntityPage from '@/views/NewEntityPage.vue';
 import FarmListPage from '../views/FarmListPage.vue';
 import FarmDashboard from '@/views/FarmDashboard.vue';
+import NotificationListPage from '@/views/NotificationListPage.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -26,6 +27,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/me',
     name: 'My Profile',
     component: UserProfile
+  },
+  {
+    path: '/notifications',
+    name: 'Notification List Page',
+    component: NotificationListPage
   },
   {
     path: '/farm_list',

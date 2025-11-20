@@ -1,11 +1,11 @@
 <template>
   <ion-app>
-    <ion-page>
-      <ion-router-outlet />
-    </ion-page>
+    <!-- <Navbar/> -->
+    <ion-router-outlet />
   </ion-app>
 </template>
 
 <script setup lang="ts">
-import { IonApp, IonRouterOutlet, IonPage } from '@ionic/vue';
+import { IonApp, IonRouterOutlet } from '@ionic/vue';
+// import Navbar from '@/components/Navbar.vue';
 </script>

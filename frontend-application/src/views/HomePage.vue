@@ -35,6 +35,7 @@ export default defineComponent({
 </script>
 
 <template>
+  <IonPage>
     <Navbar page-on="home-page"></Navbar>
     <ion-content :fullscreen="true">
       <div v-if="pinsLoaded" id="container">
@@ -49,6 +50,7 @@ export default defineComponent({
           <IonSpinner name="dots" />
         </div>
     </ion-content>
+  </IonPage>
 </template>
 
 <style scoped>
