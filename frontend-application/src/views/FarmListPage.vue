@@ -16,12 +16,10 @@ export default defineComponent({
 </script>
 
 <template>
-    <IonPage>
-        <Navbar page-on="farm-list"></Navbar>
-        <IonContent>
-            <FarmList></FarmList>
-        </IonContent>
-    </IonPage>
+    <Navbar page-on="farm-list"></Navbar>
+    <IonContent>
+        <FarmList></FarmList>
+    </IonContent>
 </template>
 
 <style scoped>

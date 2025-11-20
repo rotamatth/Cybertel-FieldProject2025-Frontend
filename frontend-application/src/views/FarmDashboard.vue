@@ -43,16 +43,14 @@ export default defineComponent({
 </script>
 
 <template>
-    <IonPage>
-        <Navbar page-on="farm-list"></Navbar>
-        <IonContent class="ion-padding">
-            <FarmData
-                :farm-name="farmName"
-                :latitude="latitude"
-                :longitude="longitude"
-                :sensor-data="sensorData"
-                :selected_sensor_uuid="selected_sensor_uuid"
-            ></FarmData>
-        </IonContent>
-    </IonPage>
+    <Navbar page-on="farm-list"></Navbar>
+    <IonContent class="ion-padding">
+        <FarmData
+            :farm-name="farmName"
+            :latitude="latitude"
+            :longitude="longitude"
+            :sensor-data="sensorData"
+            :selected_sensor_uuid="selected_sensor_uuid"
+        ></FarmData>
+    </IonContent>
 </template>

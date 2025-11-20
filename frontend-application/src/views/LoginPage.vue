@@ -38,18 +38,16 @@ export default defineComponent({
 </script>
 
 <template>
-  <IonPage>
-    <IonContent>
-      <div class="example-content">
-        <IonImg 
-          class="logo"
-          alt="cybertelgroup logo"
-        >
-        </IonImg>
-        <IonButton form=true type="button" shape="round" @click="doLogin">Login</IonButton>
-      </div>
-    </IonContent>
-  </IonPage>
+  <IonContent>
+    <div class="example-content">
+      <IonImg 
+        class="logo"
+        alt="cybertelgroup logo"
+      >
+      </IonImg>
+      <IonButton form=true type="button" shape="round" @click="doLogin">Login</IonButton>
+    </div>
+  </IonContent>
 </template>
 
 <style scoped>
