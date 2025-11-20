@@ -88,7 +88,6 @@ export default defineComponent({
 </script>
 
 <template>
-<IonItem button>
     <SeverityIcon :severity="severity" slot="start"></SeverityIcon>
     <IonLabel>
         <strong>{{ singleTitle }}</strong>
@@ -99,7 +98,6 @@ export default defineComponent({
         <IonNote color="medium">{{ timeAgo }}</IonNote>
         <IonIcon color="medium" :icon="chevronForward"></IonIcon>
     </div>
-</IonItem>
 </template>
 
 <style scoped>

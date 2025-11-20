@@ -100,7 +100,7 @@ export default defineComponent({
     getTimeRangeMillis(key: string) {
       const hour = 60 * 60 * 1000;
       switch (key) {
-        case '5m': return 5000;
+        case '5m': return 1000 * 60 * 5;
         case '1h': return hour;
         case '1d': return 24 * hour;
         case '1w': return 7 * 24 * hour;

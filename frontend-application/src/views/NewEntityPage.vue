@@ -76,7 +76,7 @@ export default defineComponent({
 </script>
 
 <template>
-<IonPage>
+  <IonPage>
   <IonContent class="ion-padding">
     <div class="container">
         <h2 style="text-align: center;">
@@ -92,7 +92,7 @@ export default defineComponent({
         </IonText>
     </div>
   </IonContent>
-</IonPage>
+  </IonPage>
 </template>
 
 <style scoped>

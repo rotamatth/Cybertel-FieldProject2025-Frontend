@@ -1,6 +1,6 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
-import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton, IonFabList } from '@ionic/vue';
+import { IonButton, IonIcon, IonHeader, IonToolbar, IonButtons, IonFab, IonFabButton, IonFabList, IonBadge } from '@ionic/vue';
 import { 
     personOutline, 
     notificationsOutline, 
@@ -11,6 +11,7 @@ import {
 import NotificationList from './NotificationList.vue';
 import sensorIcon from '@/assets/sensor-icon.svg';
 import farmIcon from '@/assets/farm-icon.svg'
+import { getAllNotificationsToBeRead, NotificationData } from '@/services/notifications';
 
 export default defineComponent({
     name: 'Navbar',
@@ -23,7 +24,8 @@ export default defineComponent({
         NotificationList,
         IonFabButton,
         IonFab,
-        IonFabList
+        IonFabList,
+        IonBadge
     },
     props:{
         pageOn: {
@@ -39,8 +41,22 @@ export default defineComponent({
             home: homeOutline,
             farmIcon: farmIcon,
             sensorIcon: sensorIcon,
-            mapOutline: mapOutline
+            mapOutline: mapOutline,
+            notificationsToBeRead: 0,
+            highestSeverity: 'success'
         }
+    },
+    async mounted() {
+        const lst = await getAllNotificationsToBeRead();
+        this.notificationsToBeRead = lst.length;
+
+        lst.forEach((n) => {
+            if (n.severity === 'danger') {
+                this.highestSeverity = 'danger';
+            } else if (n.severity === 'warning' && this.highestSeverity === 'success') {
+                this.highestSeverity = 'warning';
+            }
+        });
     }
 })
 </script>
@@ -70,7 +86,12 @@ export default defineComponent({
             <IonButton v-else aria-label="Home" href="/home">
                 <IonIcon slot="icon-only" :src="mapOutline"></IonIcon>
             </IonButton>
-            <NotificationList></NotificationList>
+            <IonButton aria-label="Notifications" href="/notifications" router-direction="forward">
+                <div class="icon-with-badge">
+                    <IonIcon slot="icon-only" :icon="notificationsOutline"></IonIcon>
+                    <IonBadge :color="highestSeverity">{{ notificationsToBeRead }}</IonBadge>
+                </div>
+            </IonButton>
             <IonButton aria-label="Profile" href="/me" router-direction="forward">
                 <IonIcon slot="icon-only" :icon="personOutline"></IonIcon>
             </IonButton>
@@ -80,4 +101,17 @@ export default defineComponent({
 </template>
 
 <style scoped>
+.icon-with-badge {
+  position: relative;
+  display: inline-block;
+}
+
+.icon-with-badge ion-badge {
+  position: absolute;
+  top: -4px;    /* adjust as needed */
+  right: -4px;  /* adjust as needed */
+  font-size: 0.6rem;
+  border-radius: 50%;
+  padding: 2px 5px;
+}
 </style>

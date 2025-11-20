@@ -2,7 +2,7 @@
 import { defineComponent } from 'vue'
 import { useRouter } from 'vue-router';
 import { logout } from '@/services/auth'
-import { IonAvatar, IonButton, IonIcon, IonItem, IonLabel, IonList, IonText } from '@ionic/vue';
+import { IonAvatar, IonButton, IonIcon, IonItem, IonLabel, IonList, IonText, IonPage } from '@ionic/vue';
 import { logOutOutline } from 'ionicons/icons';
 import { UserInfo } from '@/services/user';
 import { getUserInfo } from '@/services/user';
@@ -18,7 +18,8 @@ export default defineComponent({
         IonText,
         IonButton,
         IonIcon,
-        FormButton
+        FormButton,
+        IonPage
     },
     data () {
         return {
@@ -45,57 +46,56 @@ export default defineComponent({
 </script>
 
 <template>
-    <ion-page>
-        <div id="avatar-container-wrapper">
-                <div class="avatar-half"></div>
-                <div class="avatar-half"></div>
-                <div id="avatar-container">
-                    <IonAvatar>
-                        <img alt="Silhouette of a person's head" src="../../public/avatar.svg" />
-                    </IonAvatar>
-                </div>
+    <IonPage>
+    <div id="avatar-container-wrapper">
+            <div class="avatar-half"></div>
+            <div class="avatar-half"></div>
+            <div id="avatar-container">
+                <IonAvatar>
+                    <img alt="Silhouette of a person's head" src="../../public/avatar.svg" />
+                </IonAvatar>
             </div>
-        <ion-content :fullscreen="true">
-            <IonList>
-                <IonItem>
-                    <IonLabel>
-                        <div class="profile-label">
-                            <strong>Username</strong>
-                            <IonText>{{ userInfo.username }}</IonText>
-                        </div>
-                    </IonLabel>
-                </IonItem>
-                <IonItem>
-                    <IonLabel>
-                        <div class="profile-label">
-                            <strong>Email</strong>
-                            <IonText>{{ userInfo.email || 'Nessuna email collegata all\'account'}}</IonText>
-                        </div>
-                    </IonLabel>
-                </IonItem>
-                <IonItem>
-                    <IonLabel>
-                        <div class="profile-label">
-                            <strong>Nome</strong>
-                            <IonText>{{ userInfo.firstName || 'Nessun nome impostato' }}</IonText>
-                        </div>
-                    </IonLabel>
-                </IonItem>
-                <IonItem>
-                    <IonLabel>
-                        <div class="profile-label">
-                            <strong>Cognome</strong>
-                            <IonText>{{ userInfo.lastName || 'Nessun cognome impostato'}}</IonText>
-                        </div>
-                    </IonLabel>
-                </IonItem>
-            </IonList>
-            <div class="logout-container">
-                <FormButton color="danger" @click="doLogout" label="Logout" :icon="logOutOutline"></FormButton>
-            </div>
-        </ion-content>
-  </ion-page>
-    
+        </div>
+    <ion-content :fullscreen="true">
+        <IonList>
+            <IonItem>
+                <IonLabel>
+                    <div class="profile-label">
+                        <strong>Username</strong>
+                        <IonText>{{ userInfo.username }}</IonText>
+                    </div>
+                </IonLabel>
+            </IonItem>
+            <IonItem>
+                <IonLabel>
+                    <div class="profile-label">
+                        <strong>Email</strong>
+                        <IonText>{{ userInfo.email || 'Nessuna email collegata all\'account'}}</IonText>
+                    </div>
+                </IonLabel>
+            </IonItem>
+            <IonItem>
+                <IonLabel>
+                    <div class="profile-label">
+                        <strong>Nome</strong>
+                        <IonText>{{ userInfo.firstName || 'Nessun nome impostato' }}</IonText>
+                    </div>
+                </IonLabel>
+            </IonItem>
+            <IonItem>
+                <IonLabel>
+                    <div class="profile-label">
+                        <strong>Cognome</strong>
+                        <IonText>{{ userInfo.lastName || 'Nessun cognome impostato'}}</IonText>
+                    </div>
+                </IonLabel>
+            </IonItem>
+        </IonList>
+        <div class="logout-container">
+            <FormButton color="danger" @click="doLogout" label="Logout" :icon="logOutOutline"></FormButton>
+        </div>
+    </ion-content>
+    </IonPage>
 </template>
 
 <style scoped>
