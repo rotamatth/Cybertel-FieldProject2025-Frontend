@@ -4,6 +4,8 @@ import HomePage from '../views/HomePage.vue';
 import LoginPage from '../views/LoginPage.vue';
 import UserProfile from '@/views/UserProfile.vue';
 import NewEntityPage from '@/views/NewEntityPage.vue';
+import FarmListPage from '../views/FarmListPage.vue';
+import FarmDashboard from '@/views/FarmDashboard.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -26,8 +28,19 @@ const routes: Array<RouteRecordRaw> = [
     component: UserProfile
   },
   {
+    path: '/farm_list',
+    name: 'Farm list',
+    component: FarmListPage
+  },
+  {
     path: '/new/:type',
     component: NewEntityPage,
+    props: true
+  },
+  {
+    path: '/farm_dashboard/:farm_uuid',
+    name: 'FarmDashboard',
+    component: FarmDashboard,
     props: true
   }
 ]

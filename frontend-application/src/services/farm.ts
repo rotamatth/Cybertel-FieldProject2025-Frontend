@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { getValidToken } from '@/services/auth'
 import { Entity } from "./entity_interface";
-import { errorHandler, ErrorMessageHandler } from "./errors";
+import { developmentLogs, errorHandler, ErrorMessageHandler } from "./errors";
 import { successToast } from "./toast";
 
 /**
@@ -105,6 +105,43 @@ export class FarmData implements Entity, ErrorMessageHandler {
             return false
         }
     }
+
+    async deleteFarm(){
+        try{
+            await 
+                axios.delete(
+                    `${import.meta.env.VITE_BACKEND_URL}/users/farms/${this.farmUuid}`,
+                    {
+                        headers:{
+                            'Authorization': `Bearer ${await getValidToken()}`
+                        }
+                    })
+            await successToast('Fattoria cancellata correttamente!')
+        } catch (error) {
+            await errorHandler(error as AxiosError, this);
+            developmentLogs(error as AxiosError)
+        }
+    }
+
+    async updateFarmName(editName: string){
+        try{
+            await 
+                axios.put(
+                    `${import.meta.env.VITE_BACKEND_URL}/users/farms/${this.farmUuid}`,
+                    {
+                        farmName: editName
+                    },
+                    {
+                        headers:{
+                            'Authorization': `Bearer ${await getValidToken()}`
+                        }
+                    })
+            
+        } catch (error) {
+            await errorHandler(error as AxiosError, this);
+            developmentLogs(error as AxiosError)
+        }
+    }
 }
 
 /**
@@ -118,14 +155,19 @@ export class FarmData implements Entity, ErrorMessageHandler {
  * @throws {any} Throws if the GET request fails.
  */
 export async function getFarmList(): Promise<Array<FarmData>> {
-    let response = await 
-        axios.get(
-            `${import.meta.env.VITE_BACKEND_URL}/users/farms`,
-            {
-                headers:{
-                    'Authorization': `Bearer ${await getValidToken()}`
-                }
-            })
-    let farmData: Array<FarmData> = response.data
-    return farmData
+    try{
+        let response = await 
+            axios.get(
+                `${import.meta.env.VITE_BACKEND_URL}/users/farms`,
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                })
+                
+        return response.data.map((obj: any) => new FarmData(obj));
+    } catch (error) {
+        developmentLogs(error as AxiosError)
+        return []
+    }
 }

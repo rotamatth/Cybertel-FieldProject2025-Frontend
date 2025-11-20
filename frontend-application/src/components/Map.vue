@@ -1,5 +1,6 @@
 <script lang="ts">
 import { defineComponent, PropType, nextTick } from "vue";
+import { h, render } from "vue";
 import "ol/ol.css";
 import Map from "ol/Map";
 import View from "ol/View";
@@ -7,7 +8,6 @@ import TileLayer from "ol/layer/Tile";
 import OSM from "ol/source/OSM";
 import { useGeographic } from "ol/proj";
 import Overlay from "ol/Overlay";
-import { createApp } from "vue";
 import PinPoint, { PinPointInfo } from "./PinPoint.vue";
 import { getCoordinates, Coordinates } from "@/services/coordinate";
 
@@ -26,7 +26,8 @@ export default defineComponent({
     };
   },
   async mounted() {
-    this.initMap();
+    await this.initMap();
+    this.$emit('map-loaded');
   },
   methods: {
     async obtainGpsLocation() {
@@ -35,7 +36,7 @@ export default defineComponent({
       return [coords.longitude, coords.latitude]
     },
     async initMap() {
-      await nextTick(); // Ensure DOM ready
+      await nextTick();
       useGeographic();
 
       const center = await this.obtainGpsLocation();
@@ -55,18 +56,19 @@ export default defineComponent({
 
       await nextTick();
 
-      // Add a DOM overlay for each PinPoint
       this.pinPoints.forEach((pinPointInfo) => {
         const el = document.createElement("div");
         el.className = "pinpoint-wrapper";
 
-        // Mount a fresh Vue instance of PinPoint
-        const markerApp = createApp(PinPoint, { pinPointInfo });
-        markerApp.mount(el);
+        const vnode = h(PinPoint, { pinPointInfo, router: this.$router });
+        render(vnode, el);
 
         const overlay = new Overlay({
           element: el,
-          position: [pinPointInfo.longitude, pinPointInfo.latitude],
+          position: [
+            pinPointInfo.longitude ?? 0,
+            pinPointInfo.latitude ?? 0
+          ],
           positioning: "bottom-center",
           stopEvent: false,
         });
@@ -74,7 +76,6 @@ export default defineComponent({
         this.mainMap.addOverlay(overlay);
       });
 
-      // Force resize for Ionic content
       setTimeout(() => {
         this.mainMap.updateSize();
       }, 500);

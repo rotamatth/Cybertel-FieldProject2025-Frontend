@@ -5,8 +5,8 @@ export interface ErrorMessageHandler {
     getErrorMessage(error: AxiosError): string;
 }
 
-export async function errorHandler(error: AxiosError, errorMessageEntity: ErrorMessageHandler) {
-    if (error.response) {
+export function developmentLogs(error: AxiosError){
+  if (error.response) {
       console.log(error.response.data);
       console.log(error.response.status);
       console.log(error.response.headers);
@@ -16,6 +16,9 @@ export async function errorHandler(error: AxiosError, errorMessageEntity: ErrorM
       console.log('Error', error.message);
     }
     console.log(error.config);
+}
 
+export async function errorHandler(error: AxiosError, errorMessageEntity: ErrorMessageHandler) {
+    developmentLogs(error)
     await errorToast(errorMessageEntity.getErrorMessage(error))
 }

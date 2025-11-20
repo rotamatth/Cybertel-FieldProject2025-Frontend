@@ -1,3 +1,8 @@
+import axios, { AxiosError } from "axios";
+import { getValidToken } from '@/services/auth';
+
+export type Severity = 'success' | 'warning' | 'danger'
+
 /**
  * Represents a notification message in the system.
  * 
@@ -6,8 +11,15 @@
  */
 export class NotificationData {
 
+    notificationDid: string;
+
+    sensorSerial: string;
+
+    sensorName: string;
+
+
     /** Severity of the notification: 'success', 'warning', or 'danger' */
-    severity: string;
+    severity: Severity;
 
     /** Title of the notification */
     title: string;
@@ -15,8 +27,9 @@ export class NotificationData {
     /** Detailed content or message of the notification */
     content: string;
 
-    /** Name of the sensor related to the notification */
-    sensorName: string;
+    read: boolean;
+
+    timestamp: Date;
 
     /**
      * Constructs a new NotificationData object.
@@ -29,13 +42,53 @@ export class NotificationData {
      * @param {string} sensorName - Name of the sensor associated with the notification.
      * @throws {Error} Throws an error if the severity is not one of the allowed values.
      */
-    public constructor(severity: string, title: string, content: string, sensorName: string){
-        if(!(severity === 'success' || severity === 'warning' || severity === 'danger')){
-            throw new Error(`Severity: '${severity}' not admitted`)
-        }
-        this.severity = severity
+    public constructor(
+        severity: Severity, 
+        title: string, 
+        content: string, 
+        sensorName: string,
+        sensorSerial: string,
+        notificationDid: string,
+        read: boolean,
+        timestamp: Date,
+    ){
+        this.severity = severity;
         this.title = title;
         this.content = content;
         this.sensorName = sensorName;
+        this.sensorSerial = sensorSerial;
+        this.notificationDid = notificationDid;
+        this.read = read;
+        this.timestamp = timestamp;
+    }
+}
+
+export async function getAllNotificationsToBeRead(): Promise<NotificationData[]> {
+    try{
+        let response = await 
+            axios.get(
+                `${import.meta.env.VITE_BACKEND_URL}/notifications/me?unread=true`,
+                {
+                    headers:{
+                        'Authorization': `Bearer ${await getValidToken()}`
+                    }
+                })
+
+        const notifications: NotificationData[] = response.data.map((n: any) => {
+            return new NotificationData(
+                n.severity.toLowerCase(),
+                n.title,
+                n.content,
+                n.sensorName,
+                n.sensorSerial,
+                n.notificationDid,
+                n.read,
+                new Date(n.timestamp)
+            );
+        });
+
+        return notifications
+    } catch (error) {
+        return []
     }
 }
